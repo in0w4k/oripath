@@ -9,7 +9,9 @@ var unlocked_levels: Array[int] = [1]
 var completed_levels: Array[int] = []
 var level_best_scores: Array[int] = [0, 0, 0]
 var player_name: String = "Игрок"
-var music_volume: float = 1.0
+var master_volume: float = 0.9
+var music_volume: float = 0.75
+var sfx_volume: float = 0.9
 var is_fullscreen: bool = false
 var is_music_on: bool = true
 
@@ -21,7 +23,9 @@ func to_dict() -> Dictionary:
 		"completedLevels": completed_levels.duplicate(),
 		"levelBestScores": level_best_scores.duplicate(),
 		"playerName": player_name,
-		"musicVolume": snappedf(music_volume, 0.01),
+		"masterVolume": snappedf(master_volume, 0.001),
+		"musicVolume": snappedf(music_volume, 0.001),
+		"sfxVolume": snappedf(sfx_volume, 0.001),
 		"isFullscreen": is_fullscreen,
 		"isMusicOn": is_music_on
 	}
@@ -75,8 +79,12 @@ static func from_dict(raw: Variant) -> SaveData:
 		if clean != "":
 			data.player_name = clean
 
+	if dict.has("masterVolume") and (dict["masterVolume"] is int or dict["masterVolume"] is float):
+		data.master_volume = clampf(float(dict["masterVolume"]), 0.0001, 1.0)
 	if dict.has("musicVolume") and (dict["musicVolume"] is int or dict["musicVolume"] is float):
-		data.music_volume = clampf(float(dict["musicVolume"]), 0.0, 1.0)
+		data.music_volume = clampf(float(dict["musicVolume"]), 0.0001, 1.0)
+	if dict.has("sfxVolume") and (dict["sfxVolume"] is int or dict["sfxVolume"] is float):
+		data.sfx_volume = clampf(float(dict["sfxVolume"]), 0.0001, 1.0)
 	if dict.has("isFullscreen") and dict["isFullscreen"] is bool:
 		data.is_fullscreen = bool(dict["isFullscreen"])
 	if dict.has("isMusicOn") and dict["isMusicOn"] is bool:

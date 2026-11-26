@@ -4,7 +4,12 @@ extends Control
 @onready var restart_button = $MenuContent/RestartButton
 @onready var quit_button = $MenuContent/QuitButton
 
+@onready var master_label: Label = $SettingsContent/LabelInput2
 @onready var volume_slider: HSlider = $SettingsContent/VolumeSlider
+@onready var music_label: Label = $SettingsContent/MusicLabel
+@onready var music_slider: HSlider = $SettingsContent/MusicSlider
+@onready var sfx_label: Label = $SettingsContent/SfxLabel
+@onready var sfx_slider: HSlider = $SettingsContent/SfxSlider
 @onready var fullscreen_check: CheckBox = $SettingsContent/FullscreenCheck
 @onready var music_check: CheckBox = $SettingsContent/MusicCheck
 @onready var settings_content: VBoxContainer = $SettingsContent
@@ -15,6 +20,7 @@ var level_buttons: Array[Button] = []
 var reset_button: Button
 var confirm_overlay: ColorRect
 var confirm_info_label: Label
+var _last_sfx_preview_ms: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -25,7 +31,10 @@ func _ready() -> void:
 
 	_sync_settings_ui()
 
-	volume_slider.value_changed.connect(on_volume_changed)
+	volume_slider.value_changed.connect(on_master_volume_changed)
+	music_slider.value_changed.connect(on_music_volume_changed)
+	sfx_slider.value_changed.connect(on_sfx_volume_changed)
+	sfx_slider.drag_ended.connect(on_sfx_drag_ended)
 	fullscreen_check.toggled.connect(on_fullscreen_changed)
 	music_check.toggled.connect(on_music_changed)
 
@@ -42,13 +51,28 @@ func _ready() -> void:
 
 	$AnimationPlayer.play("menu_idle")
 
+func _play_ui_click() -> void:
+	if AudioManager:
+		AudioManager.play_ui_click()
+
+func _format_vol_label(title: String, linear_val: float) -> String:
+	var clamped := clampf(linear_val, 0.0001, 1.0)
+	var pct := int(round(clamped * 100.0)) if clamped > 0.001 else 0
+	var db_val := AudioManager.linear_to_mixer_db(clamped)
+	var db_str := "0.0 dB" if db_val >= -0.05 else ("−%.1f dB" % absf(db_val))
+	return "%s: %d%% (%s)" % [title, pct, db_str]
+
 func _on_save_changed() -> void:
 	_sync_settings_ui()
 	_refresh_level_select()
 
 func _sync_settings_ui() -> void:
-	var slider_val := GameManager.music_volume * 100.0 if volume_slider.max_value > 1.0 else GameManager.music_volume
-	volume_slider.set_value_no_signal(slider_val)
+	volume_slider.set_value_no_signal(clampf(GameManager.master_volume, 0.0001, 1.0))
+	music_slider.set_value_no_signal(clampf(GameManager.music_volume, 0.0001, 1.0))
+	sfx_slider.set_value_no_signal(clampf(GameManager.sfx_volume, 0.0001, 1.0))
+	master_label.text = _format_vol_label("Master", GameManager.master_volume)
+	music_label.text = _format_vol_label("Музыка", GameManager.music_volume)
+	sfx_label.text = _format_vol_label("Эффекты", GameManager.sfx_volume)
 	fullscreen_check.set_pressed_no_signal(GameManager.is_fullscreen)
 	music_check.set_pressed_no_signal(GameManager.is_music_on)
 
@@ -66,19 +90,19 @@ func _make_button_style(bg_col: Color, border_col: Color) -> StyleBoxFlat:
 	sb.corner_radius_bottom_left = 8
 	sb.content_margin_left = 14
 	sb.content_margin_right = 14
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
 	return sb
 
 func _build_reset_progress_ui() -> void:
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 12)
+	spacer.custom_minimum_size = Vector2(0, 6)
 	settings_content.add_child(spacer)
 
 	reset_button = Button.new()
 	reset_button.name = "ResetProgressButton"
 	reset_button.text = "СБРОСИТЬ ПРОГРЕСС"
-	reset_button.add_theme_font_size_override("font_size", 20)
+	reset_button.add_theme_font_size_override("font_size", 18)
 	reset_button.add_theme_color_override("font_color", Color.WHITE)
 	reset_button.add_theme_color_override("font_hover_color", Color.WHITE)
 	reset_button.add_theme_color_override("font_pressed_color", Color.WHITE)
@@ -151,6 +175,7 @@ func _build_reset_progress_ui() -> void:
 	btn_row.add_child(delete_btn)
 
 func _on_reset_button_pressed() -> void:
+	_play_ui_click()
 	if not confirm_overlay:
 		return
 	var best := GameManager.save_data.best_score if GameManager.save_data else 0
@@ -160,10 +185,12 @@ func _on_reset_button_pressed() -> void:
 	confirm_overlay.visible = true
 
 func _on_cancel_reset_pressed() -> void:
+	_play_ui_click()
 	if confirm_overlay:
 		confirm_overlay.visible = false
 
 func _on_confirm_delete_pressed() -> void:
+	_play_ui_click()
 	if confirm_overlay:
 		confirm_overlay.visible = false
 	GameManager.reset_all_progress()
@@ -264,44 +291,57 @@ func _refresh_level_select() -> void:
 func _on_level_selected(level_id: int) -> void:
 	if not GameManager.save_data.is_level_unlocked(level_id):
 		return
+	_play_ui_click()
 	close_menu()
 	GameManager.load_arena_level(level_id)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("menu"):
 		if confirm_overlay and confirm_overlay.visible:
+			_play_ui_click()
 			confirm_overlay.visible = false
 			get_viewport().set_input_as_handled()
 			return
 		if visible:
 			if GameManager.game_started:
+				_play_ui_click()
 				close_menu()
 		else:
+			_play_ui_click()
 			open_menu()
 		get_viewport().set_input_as_handled()
 
 func on_start_pressed() -> void:
+	_play_ui_click()
 	if GameManager.game_started:
 		close_menu()
 	else:
 		show_name_prompt()
 
 func on_restart_pressed() -> void:
+	_play_ui_click()
 	close_menu()
 	GameManager.restart_game()
 
 func on_quit_pressed() -> void:
+	_play_ui_click()
 	GameManager.save_progress()
 	get_tree().quit()
 
 func open_menu() -> void:
-	_on_menu_button_pressed()
+	_show_menu_tab()
 	update_menu()
 	_sync_settings_ui()
 	_refresh_level_select()
 	show()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if AudioManager:
+		if GameManager.game_started:
+			AudioManager.set_paused_snapshot(true)
+		else:
+			AudioManager.set_paused_snapshot(false)
+			AudioManager.play_menu_music(1.0)
 
 func close_menu() -> void:
 	if confirm_overlay:
@@ -309,6 +349,8 @@ func close_menu() -> void:
 	hide()
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if AudioManager:
+		AudioManager.set_paused_snapshot(false)
 
 func update_menu() -> void:
 	if GameManager.game_started:
@@ -327,15 +369,40 @@ func on_name_changed(new_name: String) -> void:
 	GameManager.player_name_changed.emit(GameManager.player_name)
 	GameManager.save_settings()
 
-func on_volume_changed(value: float) -> void:
-	var norm_val := value / 100.0 if volume_slider.max_value > 1.0 else value
-	GameManager.music_volume = norm_val
-	var bus_idx := AudioServer.get_bus_index("Master")
-	if bus_idx >= 0:
-		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(maxf(norm_val, 0.0001)))
+func on_master_volume_changed(value: float) -> void:
+	var norm_val := clampf(value, 0.0001, 1.0)
+	GameManager.master_volume = norm_val
+	master_label.text = _format_vol_label("Master", norm_val)
+	if AudioManager:
+		AudioManager.set_bus_volume_linear(AudioManager.BUS_MASTER, norm_val)
 	GameManager.save_settings()
 
+func on_music_volume_changed(value: float) -> void:
+	var norm_val := clampf(value, 0.0001, 1.0)
+	GameManager.music_volume = norm_val
+	music_label.text = _format_vol_label("Музыка", norm_val)
+	if AudioManager:
+		AudioManager.set_bus_volume_linear(AudioManager.BUS_MUSIC, norm_val)
+	GameManager.save_settings()
+
+func on_sfx_volume_changed(value: float) -> void:
+	var norm_val := clampf(value, 0.0001, 1.0)
+	GameManager.sfx_volume = norm_val
+	sfx_label.text = _format_vol_label("Эффекты", norm_val)
+	if AudioManager:
+		AudioManager.set_bus_volume_linear(AudioManager.BUS_SFX, norm_val)
+		var now_ms := Time.get_ticks_msec()
+		if now_ms - _last_sfx_preview_ms >= 180:
+			_last_sfx_preview_ms = now_ms
+			AudioManager.play_pickup()
+	GameManager.save_settings()
+
+func on_sfx_drag_ended(value_changed: bool) -> void:
+	if value_changed and AudioManager:
+		AudioManager.play_pickup()
+
 func on_fullscreen_changed(checked: bool) -> void:
+	_play_ui_click()
 	GameManager.is_fullscreen = checked
 	if not OS.has_feature("mobile") and DisplayServer.get_name() != "headless":
 		if checked:
@@ -345,12 +412,14 @@ func on_fullscreen_changed(checked: bool) -> void:
 	GameManager.save_settings()
 
 func on_music_changed(checked: bool) -> void:
+	_play_ui_click()
 	GameManager.is_music_on = checked
-	if GameManager.has_node("Music"):
-		GameManager.get_node("Music").stream_paused = not checked
+	if AudioManager:
+		AudioManager.set_music_enabled(checked)
 	GameManager.save_settings()
 
 func on_chapter_selected(scene: PackedScene) -> void:
+	_play_ui_click()
 	close_menu()
 	GameManager.load_chapter(scene)
 
@@ -403,6 +472,7 @@ func show_name_prompt() -> void:
 	input.grab_focus()
 
 	var submit_fn := func(entered_text: String):
+		_play_ui_click()
 		var clean_name := entered_text.strip_edges()
 		if clean_name != "":
 			GameManager.player_name = clean_name
@@ -418,13 +488,18 @@ func show_name_prompt() -> void:
 	input.text_submitted.connect(submit_fn)
 	hint.pressed.connect(func(): submit_fn.call(input.text))
 
-func _on_menu_button_pressed() -> void:
+func _show_menu_tab() -> void:
 	$AnimationPlayer.play("menu_idle")
 	$SettingsContent.hide()
 	$ChaptersContent.hide()
 	$MenuContent.show()
 
+func _on_menu_button_pressed() -> void:
+	_play_ui_click()
+	_show_menu_tab()
+
 func _on_settings_button_pressed() -> void:
+	_play_ui_click()
 	$AnimationPlayer.play("settings_idle")
 	$MenuContent.hide()
 	$ChaptersContent.hide()
@@ -432,6 +507,7 @@ func _on_settings_button_pressed() -> void:
 	$SettingsContent.show()
 
 func _on_chapters_button_pressed() -> void:
+	_play_ui_click()
 	$AnimationPlayer.play("chapters_idle")
 	$MenuContent.hide()
 	$SettingsContent.hide()
