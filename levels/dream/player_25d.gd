@@ -14,6 +14,7 @@ var JUMP_VELOCITY = 0.0
 var camera_node: Node3D = null
 var is_invulnerable: bool = false
 var knockback_timer: float = 0.0
+var _was_on_floor: bool = true
 
 func _ready() -> void:
 	var col := get_node_or_null("CollisionShape3D") as CollisionShape3D
@@ -40,11 +41,18 @@ func _physics_process(delta: float) -> void:
 	if knockback_timer > 0.0:
 		knockback_timer -= delta
 		move_and_slide()
+		var kb_on_floor := is_on_floor()
+		if not _was_on_floor and kb_on_floor:
+			if AudioManager:
+				AudioManager.play_land()
+		_was_on_floor = kb_on_floor
 		_update_animation()
 		return
 
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
+		if AudioManager:
+			AudioManager.play_jump()
 
 	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 
@@ -66,6 +74,12 @@ func _physics_process(delta: float) -> void:
 			velocity.z = move_toward(velocity.z, 0, SPEED)
 
 	move_and_slide()
+
+	var now_on_floor := is_on_floor()
+	if not _was_on_floor and now_on_floor:
+		if AudioManager:
+			AudioManager.play_land()
+	_was_on_floor = now_on_floor
 
 	for i in get_slide_collision_count():
 		var collision = get_slide_collision(i)

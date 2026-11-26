@@ -21,6 +21,13 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 	if engine_sound:
+		engine_sound.bus = &"SFX"
+		engine_sound.pitch_scale = randf_range(0.90, 1.08)
+		if engine_sound.stream is AudioStreamWAV:
+			var wav := engine_sound.stream as AudioStreamWAV
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			wav.loop_begin = 0
+			wav.loop_end = int(round(wav.get_length() * float(wav.mix_rate)))
 		engine_sound.finished.connect(func():
 			if not is_stopped:
 				engine_sound.play()
@@ -53,7 +60,11 @@ func _on_body_entered(body: Node3D) -> void:
 		if body.get("is_invulnerable") == true:
 			return
 		
-		if hit_sound:
+		if AudioManager:
+			AudioManager.play_hurt()
+		elif hit_sound:
+			hit_sound.bus = &"SFX"
+			hit_sound.pitch_scale = randf_range(0.92, 1.08)
 			hit_sound.play()
 
 		GameManager.take_damage(1)

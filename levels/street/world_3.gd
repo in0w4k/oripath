@@ -46,6 +46,8 @@ func trigger_door_cutscene() -> void:
 	await get_tree().create_timer(2.0, false).timeout
 	
 	if white_door and white_door.has_method("open_door"):
+		if AudioManager:
+			AudioManager.play_door_open()
 		white_door.open_door()
 	
 	await get_tree().create_timer(2.2, false).timeout
@@ -78,12 +80,9 @@ func trigger_crt_shutdown() -> void:
 		mobile_hud.force_hidden = true
 		mobile_hud.hide()
 
-	var glitch_sound = AudioStreamPlayer.new()
-	glitch_sound.stream = preload("res://assets/audios/noise.wav")
-	glitch_sound.volume_db = 24.0
-	glitch_sound.pitch_scale = 5.0
-	add_child(glitch_sound)
-	glitch_sound.play()
+	if AudioManager:
+		AudioManager.play_win()
+		AudioManager.play_glitch()
 
 	var canvas = find_child("CanvasLayer", true, false)
 	var crt = canvas.get_node_or_null("ColorRect") if canvas else null
@@ -105,7 +104,8 @@ func trigger_crt_shutdown() -> void:
 			canvas.move_child(bg, crt.get_index())
 	else:
 		get_tree().root.add_child(bg)
-	GameManager.get_node("Music").stop()
+	if AudioManager:
+		AudioManager.stop_music(0.5)
 
 	var tween = create_tween()
 	tween.tween_property(crt_line, "scale", Vector2(1.0, 0.003), 0.24).from(Vector2(1.0, 1.0))
@@ -113,8 +113,6 @@ func trigger_crt_shutdown() -> void:
 	tween.tween_property(crt_line, "modulate:a", 0.0, 0.18)
 	await tween.finished
 	crt_line.queue_free()
-	if glitch_sound:
-		glitch_sound.stop()
 
 	await get_tree().create_timer(1.2, true, false, true).timeout
 
@@ -144,12 +142,8 @@ func trigger_scene_transition():
 		mobile_hud.force_hidden = true
 		mobile_hud.hide()
 
-	var glitch_sound = AudioStreamPlayer.new()
-	glitch_sound.stream = preload("res://assets/audios/noise.wav")
-	glitch_sound.volume_db = 24.0
-	glitch_sound.pitch_scale = 5.0
-	add_child(glitch_sound)
-	glitch_sound.play()
+	if AudioManager:
+		AudioManager.play_glitch()
 
 	var post_process = get_tree().root.find_child("ColorRect", true, false)
 	if post_process and post_process.material:
@@ -160,9 +154,6 @@ func trigger_scene_transition():
 		mat.set_shader_parameter("dither_intensity", 0.6)
 
 	await get_tree().create_timer(0.6, true, false, true).timeout
-	
-	if glitch_sound:
-		glitch_sound.stop()
 
 	reset_shader()	
 	GameManager.load_chapter(target_scene)

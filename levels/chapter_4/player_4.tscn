@@ -7,7 +7,7 @@
 [ext_resource type="Shader" path="res://assets/world/world_psx.gdshader" id="3_hggq8"]
 [ext_resource type="PackedScene" path="res://levels/chapter_4/bullet.tscn" id="3_oc6r6"]
 [ext_resource type="AudioStream" path="res://assets/chapter_4/shoot_1.wav" id="4_5vc56"]
-[ext_resource type="AudioStream" path="res://assets/chapter_4/reload.wav" id="4_863n4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_reload.wav" id="4_863n4"]
 [ext_resource type="Texture2D" path="res://assets/chapter_4/crosshair_1.png" id="4_gr8pw"]
 [ext_resource type="Texture2D" path="res://assets/chapter_4/weapon_aim_idle.png" id="4_vpnw8"]
 [ext_resource type="Texture2D" path="res://assets/chapter_4/crosshair_2.png" id="4_wlunf"]
@@ -23,8 +23,8 @@
 [ext_resource type="Script" path="res://levels/chapter_4/mobile_button.gd" id="7_vpu3e"]
 [ext_resource type="AudioStream" path="res://assets/chapter_4/shoot_5.wav" id="8_q0n1t"]
 [ext_resource type="Script" path="res://levels/chapter_4/hud.gd" id="11_v2lu2"]
-[ext_resource type="AudioStream" path="res://assets/chapter_4/damage2.wav" id="20_bespu"]
-[ext_resource type="AudioStream" path="res://assets/audios/coin_sound.mp3" id="21_fepdy"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_hurt_1.wav" id="20_bespu"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_pickup_1.wav" id="21_fepdy"]
 [ext_resource type="Resource" path="res://data/player/player_stats.tres" id="22_player_stats"]
 [ext_resource type="Resource" path="res://data/items/weapon_stats.tres" id="23_weapon_stats"]
 
@@ -436,10 +436,12 @@ aim_ray = NodePath("../Camera3D/RayCast3D")
 sound = NodePath("../ShootSound")
 
 [node name="ShootSound" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
 
 [node name="PickupSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("21_fepdy")
-volume_db = -5.0
+volume_db = -3.0
+bus = &"SFX"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
@@ -452,13 +454,13 @@ stats = ExtResource("22_player_stats")
 
 [node name="HurtSound" type="AudioStreamPlayer" parent="Health"]
 stream = ExtResource("20_bespu")
-volume_db = -5.0
-pitch_scale = 0.9
+volume_db = -2.0
+bus = &"SFX"
 
 [node name="HealSound" type="AudioStreamPlayer" parent="Health"]
 stream = ExtResource("21_fepdy")
-volume_db = -5.0
-pitch_scale = 0.4
+volume_db = -3.0
+bus = &"SFX"
 
 [connection signal="ammo_changed" from="Weapon" to="CanvasLayer" method="_on_weapon_ammo_changed"]
 [connection signal="health_changed" from="Health" to="CanvasLayer" method="_on_health_changed"]

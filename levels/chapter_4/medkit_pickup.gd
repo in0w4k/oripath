@@ -14,6 +14,6 @@ func _on_body_entered(body: Node3D) -> void:
 		if h and h.has_method("heal"):
 			if h.current_health < h.max_health:
 				h.heal(heal_amount)
-				if sfx:
+				if not AudioManager and sfx:
 					sfx.play()
 				queue_free()

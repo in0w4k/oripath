@@ -19,9 +19,9 @@ var dash_dir: Vector3 = Vector3.FORWARD
 var is_exploding: bool = false
 
 @onready var sprite: Sprite3D = $Sprite3D
-@onready var preboom_sound: AudioStreamPlayer = get_node_or_null("PreBoomSound")
-@onready var boom_sound: AudioStreamPlayer = get_node_or_null("BoomSound")
-@onready var stun_sound: AudioStreamPlayer = get_node_or_null("StunSound")
+@onready var preboom_sound: AudioStreamPlayer3D = get_node_or_null("PreBoomSound")
+@onready var boom_sound: AudioStreamPlayer3D = get_node_or_null("BoomSound")
+@onready var stun_sound: AudioStreamPlayer3D = get_node_or_null("StunSound")
 
 func _ready() -> void:
 	super._ready()
@@ -56,7 +56,7 @@ func set_state(new_state: State) -> void:
 					sprite.texture = tex_inflated
 				sprite.modulate = Color(1.0, 0.55, 0.35, 1.0)
 			if preboom_sound:
-				preboom_sound.play()
+				AudioManager.play_node_varied(preboom_sound, 0.95, 1.05)
 			_lock_dash_direction()
 		State.CHARGE_DASH:
 			if sprite:
@@ -67,7 +67,7 @@ func set_state(new_state: State) -> void:
 			if preboom_sound and preboom_sound.playing:
 				preboom_sound.stop()
 			if stun_sound:
-				stun_sound.play()
+				AudioManager.play_node_varied(stun_sound, 0.92, 1.08)
 			if sprite:
 				if tex_normal:
 					sprite.texture = tex_normal
@@ -195,7 +195,7 @@ func _explode() -> void:
 	if preboom_sound and preboom_sound.playing:
 		preboom_sound.stop()
 	if boom_sound:
-		boom_sound.play()
+		AudioManager.play_node_varied(boom_sound, 0.92, 1.08)
 
 	if sprite:
 		if tex_boom:

@@ -39,6 +39,10 @@ func _ready() -> void:
 	if hud and hud.has_method("_on_time_updated"):
 		time_updated.connect(hud._on_time_updated)
 
+	if AudioManager:
+		AudioManager.set_paused_snapshot(false)
+		AudioManager.play_level_music(1.0)
+
 	_load_from_level_data()
 
 func _load_from_level_data() -> void:
@@ -131,7 +135,12 @@ func _on_survival_timer_timeout() -> void:
 		return
 	time_updated.emit(0.0)
 	if level_data and level_data.goal_type == LevelData.GoalType.ELIMINATE and kills < level_data.goal_kills:
-		get_tree().reload_current_scene.call_deferred()
+		is_ending = true
+		if AudioManager:
+			AudioManager.play_lose()
+		await get_tree().create_timer(1.0, true, false, true).timeout
+		if is_inside_tree():
+			get_tree().reload_current_scene()
 		return
 	_open_exit_door()
 
@@ -140,6 +149,8 @@ func _open_exit_door() -> void:
 		return
 	door_opened = true
 	survival_timer.stop()
+	if AudioManager:
+		AudioManager.play_door_open()
 
 	if spawner:
 		if spawner.has_method("stop_spawning"):
@@ -177,6 +188,8 @@ func on_door_entered() -> void:
 	if is_ending:
 		return
 	is_ending = true
+	if AudioManager:
+		AudioManager.play_win()
 
 	var lvl_id := level_data.level_id if level_data else 1
 	var bonus := level_data.completion_bonus if level_data else 300
@@ -214,12 +227,8 @@ func on_door_entered() -> void:
 	trigger_crt_shutdown(lvl_id, final_score)
 
 func trigger_crt_shutdown(lvl_id: int, final_score: int) -> void:
-	var glitch_sound := AudioStreamPlayer.new()
-	glitch_sound.stream = preload("res://assets/audios/noise.wav")
-	glitch_sound.volume_db = 24.0
-	glitch_sound.pitch_scale = 5.0
-	add_child(glitch_sound)
-	glitch_sound.play()
+	if AudioManager:
+		AudioManager.play_glitch()
 
 	var canvas: CanvasLayer = player.get_node_or_null("CanvasLayer") if player else null
 	var crt: ColorRect = canvas.get_node_or_null("ColorRect") if canvas else null
@@ -251,8 +260,8 @@ func trigger_crt_shutdown(lvl_id: int, final_score: int) -> void:
 		add_child(overlay)
 		overlay.add_child(bg)
 
-	if GameManager and GameManager.has_node("Music"):
-		GameManager.get_node("Music").stop()
+	if AudioManager:
+		AudioManager.stop_music(0.5)
 
 	var tween := create_tween()
 	tween.tween_property(crt_line, "scale", Vector2(1.0, 0.003), 0.24).from(Vector2(1.0, 1.0))
@@ -260,7 +269,6 @@ func trigger_crt_shutdown(lvl_id: int, final_score: int) -> void:
 	tween.tween_property(crt_line, "modulate:a", 0.0, 0.18)
 	await tween.finished
 	crt_line.queue_free()
-	glitch_sound.stop()
 
 	await get_tree().create_timer(1.2, true, false, true).timeout
 

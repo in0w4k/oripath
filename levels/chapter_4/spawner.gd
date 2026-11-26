@@ -268,10 +268,12 @@ func _begin_enemy_telegraph(scene: PackedScene, spawn_pos: Vector3, type_key: St
 	portal.add_child(wisp)
 
 	var cue := AudioStreamPlayer3D.new()
-	cue.stream = preload("res://assets/audios/impact.wav")
-	cue.volume_db = -12.0
-	cue.pitch_scale = 0.65
-	cue.max_distance = 22.0
+	cue.stream = preload("res://assets/audio/sfx_enemy_spawn.wav")
+	cue.bus = &"SFX"
+	cue.volume_db = -4.0
+	cue.pitch_scale = randf_range(0.92, 1.08)
+	cue.unit_size = 6.0
+	cue.max_distance = 24.0
 	portal.add_child(cue)
 
 	portal.scale = Vector3(0.2, 1.0, 0.2)

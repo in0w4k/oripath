@@ -36,6 +36,8 @@ func take_damage(amount: int) -> void:
 		return
 	health -= amount
 	flash_hit()
+	if AudioManager:
+		AudioManager.play_hit()
 	if health <= 0:
 		die(true)
 
@@ -44,6 +46,8 @@ func die(killed_by_player: bool = false) -> void:
 		return
 	is_dead = true
 	if killed_by_player:
+		if AudioManager:
+			AudioManager.play_enemy_death()
 		var scene := get_tree().current_scene
 		if scene and scene.has_method("on_enemy_killed"):
 			scene.on_enemy_killed(get_score_value())

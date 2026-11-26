@@ -13,8 +13,8 @@ var time_since_saw_player: float = 0.0
 var base_sprite_y: float = 0.9
 
 @onready var sprite: Sprite3D = $Sprite3D
-@onready var windup_sound: AudioStreamPlayer = get_node_or_null("WindUpSound")
-@onready var strike_sound: AudioStreamPlayer = get_node_or_null("StrikeSound")
+@onready var windup_sound: AudioStreamPlayer3D = get_node_or_null("WindUpSound")
+@onready var strike_sound: AudioStreamPlayer3D = get_node_or_null("StrikeSound")
 
 func _ready() -> void:
 	super._ready()
@@ -41,8 +41,10 @@ func set_state(new_state: State) -> void:
 			if sprite:
 				sprite.modulate = Color(1.0, 0.2, 0.2, 1.0)
 			if windup_sound:
-				windup_sound.play()
+				AudioManager.play_node_varied(windup_sound, 0.94, 1.06)
 		State.COOLDOWN:
+			if windup_sound and windup_sound.playing:
+				windup_sound.stop()
 			if sprite:
 				sprite.modulate = Color(0.55, 0.65, 0.85, 1.0)
 				sprite.position.x = 0.0
@@ -147,7 +149,7 @@ func _perform_strike() -> void:
 		sprite.scale = Vector3(1.42, 0.76, 1.0)
 		sprite.modulate = Color(1.0, 0.1, 0.1, 1.0)
 	if strike_sound:
-		strike_sound.play()
+		AudioManager.play_node_varied(strike_sound, 0.92, 1.08)
 
 	if is_instance_valid(player) and stats:
 		var final_dist := Vector2(

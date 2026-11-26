@@ -1,11 +1,12 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://levels/chapter_4/snowman_shooter.gd" id="1_snowman_script"]
 [ext_resource type="PackedScene" path="res://levels/chapter_4/snowball_projectile.tscn" id="2_snowball_scene"]
 [ext_resource type="Texture2D" path="res://assets/chapter_4/snowman.png" id="3_snowman_normal"]
 [ext_resource type="Texture2D" path="res://assets/chapter_4/snowman_aim.png" id="4_snowman_aim"]
-[ext_resource type="AudioStream" path="res://assets/chapter_4/shoot_4.wav" id="5_throw_sfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_enemy_throw.wav" id="5_throw_sfx"]
 [ext_resource type="Resource" path="res://data/enemies/snowman_stats.tres" id="6_snowman_stats"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_windup_snowman.wav" id="7_aim_windup_sfx"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_snowman"]
 radius = 0.45
@@ -29,7 +30,15 @@ billboard = 2
 alpha_cut = 1
 texture = ExtResource("3_snowman_normal")
 
-[node name="ThrowSound" type="AudioStreamPlayer" parent="."]
+[node name="AimWindUpSound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("7_aim_windup_sfx")
+unit_size = 8.0
+max_distance = 32.0
+bus = &"SFX"
+
+[node name="ThrowSound" type="AudioStreamPlayer3D" parent="."]
 stream = ExtResource("5_throw_sfx")
-volume_db = -6.0
-pitch_scale = 0.75
+volume_db = -1.0
+unit_size = 7.0
+max_distance = 28.0
+bus = &"SFX"

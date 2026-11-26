@@ -19,7 +19,8 @@ var aim_target_pos: Vector3 = Vector3.ZERO
 var aim_beam_mesh: MeshInstance3D
 
 @onready var sprite: Sprite3D = $Sprite3D
-@onready var throw_sound: AudioStreamPlayer = get_node_or_null("ThrowSound")
+@onready var aim_windup_sound: AudioStreamPlayer3D = get_node_or_null("AimWindUpSound")
+@onready var throw_sound: AudioStreamPlayer3D = get_node_or_null("ThrowSound")
 
 func _ready() -> void:
 	super._ready()
@@ -72,9 +73,13 @@ func set_state(new_state: State) -> void:
 					sprite.texture = tex_aim
 				sprite.modulate = Color(1.0, 0.65, 0.65, 1.0)
 				sprite.scale = Vector3(1.1, 1.1, 1.0)
+			if aim_windup_sound:
+				AudioManager.play_node_varied(aim_windup_sound, 0.94, 1.06)
 			if is_instance_valid(player):
 				aim_target_pos = Vector3(player.global_position.x, player.global_position.y + 0.2, player.global_position.z)
 		State.COOLDOWN:
+			if aim_windup_sound and aim_windup_sound.playing:
+				aim_windup_sound.stop()
 			if sprite:
 				if tex_normal:
 					sprite.texture = tex_normal
@@ -184,5 +189,7 @@ func _fire_snowball() -> void:
 	if proj.has_method("setup"):
 		proj.setup(fire_dir, stats.projectile_speed, stats.damage, stats.projectile_hit_radius, stats.projectile_lifetime)
 
+	if aim_windup_sound and aim_windup_sound.playing:
+		aim_windup_sound.stop()
 	if throw_sound:
-		throw_sound.play()
+		AudioManager.play_node_varied(throw_sound, 0.92, 1.08)

@@ -13,6 +13,8 @@ func _on_body_entered(body: Node3D) -> void:
 		var ammo_amount := stats.amount if stats else 8
 		if w and w.has_method("add_ammo"):
 			w.add_ammo(ammo_amount)
-			if sfx:
+			if AudioManager:
+				AudioManager.play_pickup()
+			elif sfx:
 				sfx.play()
 			queue_free()

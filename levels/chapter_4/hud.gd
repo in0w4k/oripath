@@ -69,6 +69,8 @@ func _ready() -> void:
 			move_child(pause_button, crt.get_index())
 
 func _on_pause_pressed() -> void:
+	if AudioManager:
+		AudioManager.play_ui_click()
 	if menu and menu.has_method("open_menu"):
 		menu.open_menu()
 

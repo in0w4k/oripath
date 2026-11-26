@@ -1,45 +1,52 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3 uid="uid://di0frsaqx4hnr"]
 
-[ext_resource type="Script" path="res://levels/chapter_4/orderly_enemy.gd" id="1_orderly_script"]
-[ext_resource type="Texture2D" path="res://assets/chapter_4/orderly_1.png" id="2_tex_normal"]
-[ext_resource type="Texture2D" path="res://assets/chapter_4/orderly_2.png" id="3_tex_inflated"]
-[ext_resource type="Texture2D" path="res://assets/chapter_4/orderly_3.png" id="4_tex_boom"]
-[ext_resource type="AudioStream" path="res://assets/chapter_4/preboom.wav" id="5_preboom_sfx"]
-[ext_resource type="AudioStream" path="res://assets/chapter_4/boom.wav" id="6_boom_sfx"]
-[ext_resource type="AudioStream" path="res://assets/audios/impact.wav" id="7_stun_sfx"]
-[ext_resource type="Resource" path="res://data/enemies/orderly_stats.tres" id="8_orderly_stats"]
+[ext_resource type="Script" uid="uid://cl2y2ik2ilmuv" path="res://levels/chapter_4/orderly_enemy.gd" id="1_orderly_script"]
+[ext_resource type="Texture2D" uid="uid://c6j0w7igj8rmd" path="res://assets/chapter_4/orderly_1.png" id="2_tex_normal"]
+[ext_resource type="Texture2D" uid="uid://okwy13cqg8yl" path="res://assets/chapter_4/orderly_2.png" id="3_tex_inflated"]
+[ext_resource type="Texture2D" uid="uid://cjxkscwiug0y1" path="res://assets/chapter_4/orderly_3.png" id="4_tex_boom"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_windup_orderly.wav" id="5_preboom_sfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_enemy_boom.wav" id="6_boom_sfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_enemy_stun.wav" id="7_stun_sfx"]
+[ext_resource type="Resource" uid="uid://dqovek40kwwt3" path="res://data/enemies/orderly_stats.tres" id="8_orderly_stats"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_orderly"]
 radius = 0.45
 height = 1.9
 
-[node name="OrderlyEnemy" type="Area3D"]
+[node name="OrderlyEnemy" type="Area3D" unique_id=1642870917]
 script = ExtResource("1_orderly_script")
-stats = ExtResource("8_orderly_stats")
 tex_normal = ExtResource("2_tex_normal")
 tex_inflated = ExtResource("3_tex_inflated")
 tex_boom = ExtResource("4_tex_boom")
+stats = ExtResource("8_orderly_stats")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=522394839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_orderly")
 
-[node name="Sprite3D" type="Sprite3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=1119973703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 pixel_size = 0.0027
 billboard = 2
 alpha_cut = 1
 texture = ExtResource("2_tex_normal")
 
-[node name="PreBoomSound" type="AudioStreamPlayer" parent="."]
+[node name="PreBoomSound" type="AudioStreamPlayer3D" parent="." unique_id=1561938860]
 stream = ExtResource("5_preboom_sfx")
-volume_db = -6.0
+unit_size = 8.0
+max_distance = 30.0
+bus = &"SFX"
 
-[node name="BoomSound" type="AudioStreamPlayer" parent="."]
+[node name="BoomSound" type="AudioStreamPlayer3D" parent="." unique_id=57301522]
 stream = ExtResource("6_boom_sfx")
-volume_db = -5.0
-pitch_scale = 1.15
+volume_db = 1.5
+unit_size = 8.0
+max_distance = 32.0
+bus = &"SFX"
 
-[node name="StunSound" type="AudioStreamPlayer" parent="."]
+[node name="StunSound" type="AudioStreamPlayer3D" parent="." unique_id=1829723460]
 stream = ExtResource("7_stun_sfx")
-volume_db = -7.0
+volume_db = -1.5
+unit_size = 6.0
+max_distance = 24.0
+bus = &"SFX"

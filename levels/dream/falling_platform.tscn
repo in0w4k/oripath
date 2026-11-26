@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cdlv213lyt3sp" path="res://levels/dream/falling_platform.gd" id="1_3bb5w"]
 [ext_resource type="Material" uid="uid://dgs3wq1cq4t6y" path="res://assets/world/wall_material.tres" id="2_5yqql"]
-[ext_resource type="AudioStream" uid="uid://btqg581ho2vma" path="res://assets/audios/damage.wav" id="3_ggnad"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_enemy_boom.wav" id="3_ggnad"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_x8nyt"]
 size = Vector3(4, 0.5, 2)
@@ -26,4 +26,6 @@ material = ExtResource("2_5yqql")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1678417873]
 stream = ExtResource("3_ggnad")
-pitch_scale = 0.2
+volume_db = -3.0
+pitch_scale = 0.85
+bus = &"SFX"

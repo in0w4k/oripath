@@ -2,8 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://cutc0kun1r780" path="res://assets/car1.png" id="1_7822p"]
 [ext_resource type="Script" uid="uid://bp6gocthun6in" path="res://levels/street/car.gd" id="2_cargd"]
-[ext_resource type="AudioStream" uid="uid://d32p3nitc8jhc" path="res://assets/audios/engine.wav" id="3_06lh1"]
-[ext_resource type="AudioStream" uid="uid://c0bescbdrikc0" path="res://assets/audios/impact.wav" id="4_td361"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_engine_loop.wav" id="3_06lh1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_hit_2.wav" id="4_td361"]
 
 [sub_resource type="Animation" id="Animation_uoj53"]
 length = 0.001
@@ -64,9 +64,15 @@ shape = SubResource("BoxShape3D_x8nyt")
 
 [node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1646798149]
 stream = ExtResource("3_06lh1")
+volume_db = 1.5
+unit_size = 14.0
+max_db = 4.0
 autoplay = true
-max_distance = 35.0
+max_distance = 48.0
+bus = &"SFX"
+doppler_tracking = 2
 
 [node name="HitSound" type="AudioStreamPlayer" parent="." unique_id=2045849241]
 stream = ExtResource("4_td361")
-volume_db = -15.0
+volume_db = -2.0
+bus = &"SFX"

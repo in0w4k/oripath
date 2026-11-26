@@ -49,7 +49,10 @@ func _on_body_entered(body: Node3D) -> void:
 func trigger_scene_transition():
 	_hide_hud()
 	if glitch_sound:
+		glitch_sound.bus = &"SFX"
 		glitch_sound.play()
+	elif AudioManager:
+		AudioManager.play_glitch()
 
 	var post_process = get_tree().root.find_child("ColorRect", true, false)
 	if post_process and post_process.material:
@@ -76,9 +79,14 @@ func trigger_scene_transition():
 
 func trigger_crt_shutdown() -> void:
 	_hide_hud()
+	if AudioManager:
+		AudioManager.play_win()
 	if glitch_sound:
-		glitch_sound.pitch_scale = 5.0
+		glitch_sound.bus = &"SFX"
+		glitch_sound.pitch_scale = 1.1
 		glitch_sound.play()
+	elif AudioManager:
+		AudioManager.play_glitch()
 
 	var current_scene = get_tree().current_scene
 	var canvas = current_scene.find_child("CanvasLayer", true, false) if current_scene else null
@@ -101,7 +109,8 @@ func trigger_crt_shutdown() -> void:
 			canvas.move_child(bg, crt.get_index())
 	else:
 		get_tree().root.add_child(bg)
-	GameManager.get_node("Music").stop()
+	if AudioManager:
+		AudioManager.stop_music(0.5)
 
 	var tween = create_tween()
 	tween.tween_property(crt_line, "scale", Vector2(1.0, 0.003), 0.24).from(Vector2(1.0, 1.0))

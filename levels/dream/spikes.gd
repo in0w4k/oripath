@@ -11,7 +11,11 @@ func _on_body_entered(body: Node3D) -> void:
 		if body.get("is_invulnerable") == true:
 			return
 
-		if hurt_sound:
+		if AudioManager:
+			AudioManager.play_hurt()
+		elif hurt_sound:
+			hurt_sound.bus = &"SFX"
+			hurt_sound.pitch_scale = randf_range(0.92, 1.08)
 			hurt_sound.play()
 
 		GameManager.take_damage(1)

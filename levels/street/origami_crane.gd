@@ -10,6 +10,6 @@ func _on_body_entered(body: Node3D) -> void:
 		var world = get_tree().current_scene
 		if world and world.has_method("collect_crane"):
 			world.collect_crane(crane_id)
-		if GameManager.audio_coin:
-			GameManager.audio_coin.play()
+		if AudioManager:
+			AudioManager.play_pickup()
 		queue_free()

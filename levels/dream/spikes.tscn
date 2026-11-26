@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cmbo4klag27gb" path="res://levels/dream/spikes.gd" id="1_8fhau"]
 [ext_resource type="Texture2D" uid="uid://cyui2jql8eg1c" path="res://assets/spikes.png" id="2_ds4fp"]
-[ext_resource type="AudioStream" uid="uid://bh1hxeuwyt44k" path="res://assets/audios/damage2.mp3" id="3_8fhau"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_hurt_1.wav" id="3_8fhau"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_x8nyt"]
 size = Vector3(1.2, 0.5, 1.2)
@@ -20,5 +20,5 @@ shape = SubResource("BoxShape3D_x8nyt")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1437792247]
 stream = ExtResource("3_8fhau")
-volume_db = -10.0
-pitch_scale = 1.5
+volume_db = -2.0
+bus = &"SFX"

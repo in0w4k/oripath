@@ -7,6 +7,7 @@ extends CharacterBody3D
 
 var is_mobile: bool = false
 var is_touch_looking: bool = false
+var _was_on_floor: bool = true
 
 func _ready() -> void:
 	is_mobile = OS.has_feature("web_android") or OS.has_feature("web_ios") or OS.has_feature("android") or OS.has_feature("ios")
@@ -48,6 +49,8 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = jump_vel
+		if AudioManager:
+			AudioManager.play_jump()
 
 	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
@@ -60,3 +63,9 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, move_speed)
 
 	move_and_slide()
+
+	var now_on_floor := is_on_floor()
+	if not _was_on_floor and now_on_floor:
+		if AudioManager:
+			AudioManager.play_land()
+	_was_on_floor = now_on_floor

@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://levels/chapter_4/world_4.gd" id="1_world_script"]
 [ext_resource type="Material" path="res://assets/floor.tres" id="2_floor_mat"]
@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://levels/chapter_4/player_4.tscn" id="5_player_scene"]
 [ext_resource type="Script" path="res://levels/chapter_4/spawner.gd" id="6_spawner_script"]
 [ext_resource type="Resource" path="res://data/levels/level_01.tres" id="7_default_level"]
-[ext_resource type="AudioStream" path="res://assets/audios/noise.wav" id="8_noise_sfx"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_w4"]
 sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
@@ -155,9 +154,3 @@ script = ExtResource("6_spawner_script")
 [node name="Timer" type="Timer" parent="Spawner"]
 
 [node name="SurvivalTimer" type="Timer" parent="."]
-
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("8_noise_sfx")
-volume_db = -15.0
-pitch_scale = 0.31
-autoplay = true

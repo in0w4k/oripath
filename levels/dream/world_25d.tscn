@@ -14,7 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://bd0mtfihggpyq" path="res://assets/key_part_1.png" id="9_io0ht"]
 [ext_resource type="Script" uid="uid://cgw3wl737hdyy" path="res://objects/portal.gd" id="10_8fvrm"]
 [ext_resource type="Texture2D" uid="uid://cltp4fmns62py" path="res://assets/world/fault.png" id="11_p1r63"]
-[ext_resource type="AudioStream" uid="uid://crbl68ls11ki0" path="res://assets/audios/noise.wav" id="12_xudq6"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_glitch.wav" id="12_xudq6"]
 [ext_resource type="PackedScene" uid="uid://dnjfopgf2mv2x" path="res://levels/dream/keyhole.tscn" id="14_xudq6"]
 [ext_resource type="PackedScene" uid="uid://bj4xku58jw0ch" path="res://levels/dream/spikes.tscn" id="16_2l45m"]
 
@@ -280,8 +280,8 @@ shape = SubResource("BoxShape3D_kj6nb")
 
 [node name="GlitchSound" type="AudioStreamPlayer" parent="Portal" unique_id=750670014]
 stream = ExtResource("12_xudq6")
-volume_db = 24.0
-pitch_scale = 1.15
+volume_db = -2.0
+bus = &"SFX"
 
 [node name="Keyhole" parent="." unique_id=681739144 instance=ExtResource("14_xudq6")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.991986, 0.738622, -2)

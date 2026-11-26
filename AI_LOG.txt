@@ -17,3 +17,25 @@ AI answer: Serialize a Dictionary via JSON.stringify, write to user://save.tmp f
 4. Reset progress bug with UI sliders
 Me: When I delete save.json and reset settings UI, the volume slider signal triggers save_settings() and recreates save.json right away.
 AI answer: Use set_value_no_signal() and set_pressed_no_signal() when updating sliders and checkboxes after reset_all_progress(), and clear both user://save.json and SaveData in RAM.
+
+---
+
+AI_LOG.txt — Week 12 (Sound Pass)
+
+Used AI agent to design and wire the Godot 4 audio architecture, generate original CC0 procedural WAV assets, and verify bus routing across all scenes.
+
+1. AudioMixer layout & Pause LowPass snapshot
+Me: How do I build a Unity-style AudioMixer with Master, Music, SFX, UI and a Paused low-pass snapshot in Godot 4 without fighting the Music volume slider?
+AI answer: Create default_bus_layout.tres with Master -> Music -> Tracks (with AudioEffectLowPassFilter) plus SFX and UI. Map sliders to Master/Music/SFX using linear_to_db(maxf(v, 0.0001)) (20 * log10), and tween Tracks bus volume (0 to -6 dB) and cutoff_hz (20500 to 800 Hz) over 0.3s using Tween.TWEEN_PAUSE_PROCESS.
+
+2. Seamless 2-track crossfade without restart on Retry
+Me: Music restarts or overlaps when reloading a level. How do I crossfade Menu and Level tracks cleanly?
+AI answer: Create an AudioManager autoload with two AudioStreamPlayers (MusicPlayerA/B) routed to Tracks, equal-power cos/sin crossfade over 1.0s, and return early in play_music() when _current_track_key is already playing.
+
+3. Audible 3D enemy wind-ups and variation
+Me: How do I make enemy attacks audible before they hit (Ears test) and avoid robotic machine-gun repetition on hits/shots?
+AI answer: Convert Nurse, Orderly, and Snowman sound nodes to AudioStreamPlayer3D on SFX, add AimWindUpSound at the start of Snowman's State.AIM, and use a fixed SFX pool in AudioManager that picks non-repeating clip variants with randf_range(0.92, 1.08) pitch.
+
+4. Clean licensed audio assets & dark melancholic style pass
+Me: Replace legacy unverified audio files and 37 MB uncompressed WAVs so every audio asset has a verifiable license in README.md, match OriPath's dark melancholic monochrome style, fix silent Street cars and quiet Dream/Street pickups, and improve player death SFX.
+AI answer: Synthesized 2 seamless stereo loops (76 BPM dark C Phrygian menu theme + 110 BPM melancholic D-minor post-punk/trip-hop level loop) and 31 mono atmospheric SFX WAVs procedurally (own work, CC0). Rebuilt sfx_death.wav (sub impact + minor iron bell + tape slowdown), boosted bright crystalline sfx_pickup_1..2.wav (+2.5 dB), rebuilt sfx_engine_loop.wav with 168–588 Hz harmonics + 3D Doppler on Street cars, removed unused legacy files, and listed every file in README.md.

@@ -13,7 +13,8 @@ func _ready() -> void:
 	max_contacts_reported = 2
 	body_entered.connect(_on_body_entered)
 	if impact_sound:
-		impact_sound.pitch_scale = 0.2
+		impact_sound.bus = &"SFX"
+		impact_sound.pitch_scale = 0.85
 
 func drop() -> void:
 	is_falling = true
@@ -36,7 +37,9 @@ func _on_body_entered(_body: Node3D) -> void:
 		GameManager.camera_shake.emit(0.6, 0.45)	
 
 		if impact_sound:
-			impact_sound.volume_db = 10.0
+			impact_sound.bus = &"SFX"
+			impact_sound.volume_db = -2.0
+			impact_sound.pitch_scale = randf_range(0.8, 0.92)
 			impact_sound.play()
 			
 			var tw = create_tween()

@@ -36,6 +36,8 @@ func _ready() -> void:
 		base_sprite_pos = sprite.position
 	if anim_player:
 		anim_player.play("idle")
+	if sound:
+		sound.bus = &"SFX"
 	ammo_changed.emit.call_deferred(current_ammo, reserve_ammo)
 
 func _process(delta: float) -> void:
@@ -103,10 +105,16 @@ func shoot() -> void:
 
 	var word := words[idx % words.size()]
 
-	if sound and not shot_sounds.is_empty():
-		sound.stream = shot_sounds[idx % shot_sounds.size()]
-		sound.pitch_scale = 1.0
-		sound.play()
+	if not shot_sounds.is_empty():
+		var shot_clip := shot_sounds[idx % shot_sounds.size()]
+		if AudioManager:
+			AudioManager.play_clip_sfx(shot_clip, 6.0, 0.92, 1.08)
+		elif sound:
+			sound.bus = &"SFX"
+			sound.stream = shot_clip
+			sound.volume_db = 6.0
+			sound.pitch_scale = randf_range(0.92, 1.08)
+			sound.play()
 
 	if anim_player:
 		var shoot_anim := "aim_shoot" if is_aiming else "shoot"
@@ -195,9 +203,12 @@ func reload() -> void:
 	is_reloading = true
 	is_aiming = false
 
-	if sound and reload_sound:
+	if AudioManager:
+		AudioManager.play_reload()
+	elif sound and reload_sound:
+		sound.bus = &"SFX"
 		sound.stream = reload_sound
-		sound.pitch_scale = 1.0
+		sound.pitch_scale = randf_range(0.96, 1.04)
 		sound.play()
 
 	if anim_player and anim_player.has_animation("reload"):
