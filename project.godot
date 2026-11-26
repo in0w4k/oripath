@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+AudioManager="*res://core/audio_manager.gd"
 GameManager="*res://core/game_manager.tscn"
 
 [display]

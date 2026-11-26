@@ -22,7 +22,9 @@ var device_profile: int = 0
 var score: int = 0
 var time_left: float = 30.0
 var player_name: String = "Игрок"
-var music_volume: float = 1.0
+var master_volume: float = 0.9
+var music_volume: float = 0.75
+var sfx_volume: float = 0.9
 var is_fullscreen: bool = false
 var is_music_on: bool = true
 
@@ -61,14 +63,13 @@ const death_messages: Array[String] = [
 	"Never gonna give you up"
 ]
 
-@onready var audio_coin: AudioStreamPlayer = $AudioStreamPlayer
-
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	time_left = time_limit
 	_load_level_catalog()
 	load_progress()
-	$Music.finished.connect(func(): $Music.play())
+	if AudioManager:
+		AudioManager.play_menu_music(0.0)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -103,7 +104,9 @@ func get_highest_unlocked_level() -> int:
 func load_progress() -> void:
 	save_data = SaveSystem.load_save()
 	player_name = save_data.player_name
+	master_volume = save_data.master_volume
 	music_volume = save_data.music_volume
+	sfx_volume = save_data.sfx_volume
 	is_fullscreen = save_data.is_fullscreen
 	is_music_on = save_data.is_music_on
 	apply_loaded_settings()
@@ -113,7 +116,9 @@ func save_progress() -> void:
 	if not save_data:
 		save_data = SaveData.new()
 	save_data.player_name = player_name
+	save_data.master_volume = master_volume
 	save_data.music_volume = music_volume
+	save_data.sfx_volume = sfx_volume
 	save_data.is_fullscreen = is_fullscreen
 	save_data.is_music_on = is_music_on
 	SaveSystem.save(save_data)
@@ -129,7 +134,9 @@ func reset_all_progress() -> void:
 	SaveSystem.delete_save()
 	save_data = SaveData.new()
 	player_name = save_data.player_name
+	master_volume = save_data.master_volume
 	music_volume = save_data.music_volume
+	sfx_volume = save_data.sfx_volume
 	is_fullscreen = save_data.is_fullscreen
 	is_music_on = save_data.is_music_on
 	selected_level_id = 1
@@ -175,6 +182,9 @@ func restart_game() -> void:
 	reset_keys()
 	reset_health()
 	get_tree().paused = false
+	if AudioManager:
+		AudioManager.set_paused_snapshot(false)
+		AudioManager.play_level_music(1.0)
 	get_tree().reload_current_scene()
 
 func add_score(value: int) -> void:
@@ -182,14 +192,16 @@ func add_score(value: int) -> void:
 		return
 	score += value
 	score_changed.emit(score)
-	if audio_coin:
-		audio_coin.play()
+	if AudioManager:
+		AudioManager.play_pickup()
 	if score >= win_score:
 		win()
 
 func win() -> void:
 	is_game_over = true
 	stop_timer()
+	if AudioManager:
+		AudioManager.play_win()
 	game_won.emit()
 	portal_opened.emit()
 
@@ -197,6 +209,8 @@ func lose() -> void:
 	if is_game_over:
 		return
 	is_game_over = true
+	if AudioManager:
+		AudioManager.play_lose()
 	game_lost.emit()
 	Engine.time_scale = 0.3
 	var session := current_session_id
@@ -211,11 +225,8 @@ func load_settings() -> void:
 	load_progress()
 
 func apply_loaded_settings() -> void:
-	var bus_idx := AudioServer.get_bus_index("Master")
-	if bus_idx >= 0:
-		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(maxf(music_volume, 0.0001)))
-	if has_node("Music"):
-		$Music.stream_paused = not is_music_on
+	if AudioManager:
+		AudioManager.apply_volumes(master_volume, music_volume, sfx_volume, is_music_on)
 	if not OS.has_feature("mobile") and DisplayServer.get_name() != "headless":
 		if is_fullscreen:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
@@ -233,8 +244,8 @@ func stop_timer() -> void:
 func collect_key(key_id: int) -> void:
 	if not collected_keys.has(key_id):
 		collected_keys.append(key_id)
-		if audio_coin:
-			audio_coin.play()
+		if AudioManager:
+			AudioManager.play_pickup()
 		key_collected.emit(key_id, collected_keys.size())
 		if collected_keys.size() == 1:
 			show_notification.emit("Собрана часть ключа... (1/2)")
@@ -267,6 +278,8 @@ func trigger_death() -> void:
 	if is_game_over:
 		return
 	is_game_over = true
+	if AudioManager:
+		AudioManager.play_death()
 
 	var current_scene := get_tree().current_scene
 	var hud := current_scene.find_child("MobileHUD", true, false) if current_scene else null
@@ -320,10 +333,9 @@ func load_chapter(scene: PackedScene) -> void:
 	reset_keys()
 	reset_health()
 	get_tree().paused = false
-	if has_node("Music") and is_music_on:
-		$Music.stream_paused = false
-		if not $Music.playing:
-			$Music.play()
+	if AudioManager:
+		AudioManager.set_paused_snapshot(false)
+		AudioManager.play_level_music(1.0)
 	get_tree().change_scene_to_packed(scene)
 
 func start_new_game() -> void:
@@ -340,8 +352,7 @@ func return_to_main_menu() -> void:
 	reset_keys()
 	reset_health()
 	get_tree().paused = false
-	if has_node("Music") and is_music_on:
-		$Music.stream_paused = false
-		if not $Music.playing:
-			$Music.play()
+	if AudioManager:
+		AudioManager.set_paused_snapshot(false)
+		AudioManager.play_menu_music(1.0)
 	get_tree().change_scene_to_file("res://levels/dream/world_25d.tscn")
