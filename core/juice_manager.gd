@@ -1,0 +1,415 @@
+extends Node
+
+signal fx_toggled(enabled: bool)
+signal camera_shake_requested(strength: float, duration: float)
+
+const BASE_ENEMY_MATERIAL: ShaderMaterial = preload("res://assets/shaders/enemy_hit_dissolve_mat.tres")
+
+var fx_enabled: bool = true
+
+var _hit_stop_active: bool = false
+var _saved_time_scale: float = 1.0
+var _hit_stop_token: int = 0
+
+var _spark_mesh: QuadMesh
+var _dust_mesh: QuadMesh
+var _additive_mat: StandardMaterial3D
+var _dust_mat: StandardMaterial3D
+var _shrink_curve: Curve
+var _dust_scale_curve: Curve
+
+var _spark_gradient: Gradient
+var _death_gradient: Gradient
+var _explosion_gradient: Gradient
+var _heal_gradient: Gradient
+var _ammo_gradient: Gradient
+var _key_gradient: Gradient
+var _dust_gradient: Gradient
+var _muzzle_gradient: Gradient
+var _win_gradient: Gradient
+var _ice_gradient: Gradient
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Engine.max_fps = 60
+	if OS.has_feature("mobile"):
+		get_viewport().scaling_3d_scale = 0.55
+	_build_shared_particle_resources()
+	get_tree().node_added.connect(_on_node_added)
+	apply_post_process_to_scene.call_deferred(get_tree().current_scene)
+
+func _exit_tree() -> void:
+	reset_time_scale()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F9:
+			toggle_fx()
+
+func _on_node_added(node: Node) -> void:
+	if node is WorldEnvironment:
+		_apply_to_world_environment(node as WorldEnvironment)
+	elif node is ColorRect and node.name == "ColorRect":
+		_apply_to_post_rect(node as ColorRect)
+
+func _build_shared_particle_resources() -> void:
+	_additive_mat = StandardMaterial3D.new()
+	_additive_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_additive_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_additive_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_additive_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_additive_mat.billboard_keep_scale = true
+	_additive_mat.vertex_color_use_as_albedo = true
+	_additive_mat.no_depth_test = false
+	_additive_mat.disable_receive_shadows = true
+
+	_dust_mat = StandardMaterial3D.new()
+	_dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_dust_mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	_dust_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_dust_mat.billboard_keep_scale = true
+	_dust_mat.vertex_color_use_as_albedo = true
+	_dust_mat.disable_receive_shadows = true
+
+	_spark_mesh = QuadMesh.new()
+	_spark_mesh.size = Vector2(0.12, 0.12)
+	_spark_mesh.material = _additive_mat
+
+	_dust_mesh = QuadMesh.new()
+	_dust_mesh.size = Vector2(0.18, 0.18)
+	_dust_mesh.material = _dust_mat
+
+	_shrink_curve = Curve.new()
+	_shrink_curve.add_point(Vector2(0.0, 1.0))
+	_shrink_curve.add_point(Vector2(1.0, 0.0))
+
+	_dust_scale_curve = Curve.new()
+	_dust_scale_curve.add_point(Vector2(0.0, 0.65))
+	_dust_scale_curve.add_point(Vector2(0.45, 1.15))
+	_dust_scale_curve.add_point(Vector2(1.0, 0.1))
+
+	_spark_gradient = _make_gradient(Color(2.3, 2.15, 1.75, 1.0), Color(1.5, 0.9, 0.4, 0.0))
+	_death_gradient = _make_gradient(Color(2.4, 1.8, 1.1, 1.0), Color(0.65, 0.35, 0.25, 0.0))
+	_explosion_gradient = _make_gradient(Color(2.6, 1.85, 0.9, 1.0), Color(1.1, 0.3, 0.15, 0.0))
+	_heal_gradient = _make_gradient(Color(1.4, 2.1, 1.65, 1.0), Color(0.6, 1.2, 0.85, 0.0))
+	_ammo_gradient = _make_gradient(Color(2.2, 2.0, 1.35, 1.0), Color(1.3, 1.1, 0.55, 0.0))
+	_key_gradient = _make_gradient(Color(2.0, 2.2, 2.4, 1.0), Color(0.9, 1.1, 1.3, 0.0))
+	_dust_gradient = _make_gradient(Color(0.84, 0.86, 0.88, 0.5), Color(0.76, 0.78, 0.8, 0.0))
+	_muzzle_gradient = _make_gradient(Color(2.4, 2.3, 1.9, 1.0), Color(1.4, 1.1, 0.6, 0.0))
+	_win_gradient = _make_gradient(Color(2.4, 2.4, 2.2, 1.0), Color(1.3, 1.4, 1.6, 0.0))
+	_ice_gradient = _make_gradient(Color(2.0, 2.1, 2.25, 1.0), Color(0.8, 0.9, 1.0, 0.0))
+
+func _make_gradient(start_col: Color, end_col: Color) -> Gradient:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 1.0])
+	g.colors = PackedColorArray([start_col, end_col])
+	return g
+
+func create_enemy_material(texture: Texture2D, tint: Color = Color.WHITE) -> ShaderMaterial:
+	var mat := BASE_ENEMY_MATERIAL.duplicate() as ShaderMaterial
+	if texture:
+		mat.set_shader_parameter("albedo_tex", texture)
+	mat.set_shader_parameter("tint_color", tint)
+	mat.set_shader_parameter("flash_amount", 0.0)
+	mat.set_shader_parameter("dissolve", 0.0)
+	return mat
+
+func toggle_fx() -> void:
+	set_fx_enabled(not fx_enabled)
+
+func set_fx_enabled(enabled: bool) -> void:
+	fx_enabled = enabled
+	if not fx_enabled:
+		reset_time_scale()
+	apply_post_process_to_scene(get_tree().current_scene)
+	fx_toggled.emit(fx_enabled)
+
+func apply_post_process_to_scene(scene_root: Node) -> void:
+	if not is_instance_valid(scene_root):
+		return
+	for node in scene_root.find_children("*", "WorldEnvironment", true, false):
+		_apply_to_world_environment(node as WorldEnvironment)
+	for rect in scene_root.find_children("ColorRect", "ColorRect", true, false):
+		_apply_to_post_rect(rect as ColorRect)
+	for amb in scene_root.find_children("AmbientAtmosphereFX", "CPUParticles3D", true, false):
+		var p := amb as CPUParticles3D
+		p.visible = fx_enabled
+		p.emitting = fx_enabled
+
+func spawn_ambient_atmosphere(scene_root: Node, center: Vector3, extents: Vector3, count: int = 24) -> void:
+	if not is_instance_valid(scene_root):
+		return
+	if scene_root.get_node_or_null("AmbientAtmosphereFX"):
+		return
+	var particles := CPUParticles3D.new()
+	particles.name = "AmbientAtmosphereFX"
+	particles.emitting = false
+	particles.amount = count
+	particles.lifetime = 5.5
+	particles.preprocess = 2.5
+	particles.one_shot = false
+	particles.mesh = _dust_mesh
+	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	particles.emission_box_extents = extents
+	particles.direction = Vector3(0.25, -0.6, 0.1)
+	particles.spread = 55.0
+	particles.gravity = Vector3(0.0, -0.06, 0.0)
+	particles.initial_velocity_min = 0.15
+	particles.initial_velocity_max = 0.45
+	particles.scale_amount_min = 0.22
+	particles.scale_amount_max = 0.45
+	particles.color_ramp = _make_gradient(Color(0.88, 0.9, 0.94, 0.28), Color(0.82, 0.85, 0.9, 0.0))
+	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	particles.position = center
+	scene_root.add_child(particles)
+	particles.global_position = center
+	particles.visible = fx_enabled
+	particles.emitting = fx_enabled
+
+func _apply_to_world_environment(world_env: WorldEnvironment) -> void:
+	if not is_instance_valid(world_env) or not world_env.environment:
+		return
+	var env := world_env.environment
+	env.glow_enabled = fx_enabled
+	env.adjustment_enabled = fx_enabled
+	if OS.has_feature("mobile"):
+		env.glow_hdr_threshold = 0.85
+
+func _apply_to_post_rect(rect: ColorRect) -> void:
+	if not is_instance_valid(rect):
+		return
+	if rect.material is ShaderMaterial:
+		var mat := rect.material as ShaderMaterial
+		mat.set_shader_parameter("enable_vignette", fx_enabled)
+
+func reset_time_scale() -> void:
+	_hit_stop_token += 1
+	_hit_stop_active = false
+	_saved_time_scale = 1.0
+	Engine.time_scale = 1.0
+
+func hit_stop(duration: float = 0.05) -> void:
+	if not fx_enabled:
+		return
+	if _hit_stop_active or get_tree().paused or Engine.time_scale <= 0.01:
+		return
+	_hit_stop_active = true
+	_saved_time_scale = Engine.time_scale
+	_hit_stop_token += 1
+	var token := _hit_stop_token
+	Engine.time_scale = 0.0
+	await get_tree().create_timer(duration, true, false, true).timeout
+	if _hit_stop_active and token == _hit_stop_token:
+		Engine.time_scale = _saved_time_scale
+		_hit_stop_active = false
+
+func shake_camera(strength: float = 0.14, duration: float = 0.2) -> void:
+	if not fx_enabled:
+		return
+	camera_shake_requested.emit(strength, duration)
+	if GameManager and GameManager.has_signal("camera_shake"):
+		GameManager.camera_shake.emit(strength, duration)
+
+func spawn_hit_sparks(pos: Vector3, is_wall: bool = false) -> void:
+	if not fx_enabled:
+		return
+	_spawn_burst({
+		"pos": pos,
+		"amount": 8 if is_wall else 16,
+		"lifetime": 0.22 if is_wall else 0.32,
+		"speed_min": 2.5 if is_wall else 4.0,
+		"speed_max": 5.0 if is_wall else 8.0,
+		"scale_min": 0.55 if is_wall else 0.75,
+		"scale_max": 0.9 if is_wall else 1.25,
+		"gravity": Vector3(0.0, -9.0, 0.0),
+		"direction": Vector3.UP,
+		"spread": 180.0,
+		"mesh": _spark_mesh,
+		"gradient": _spark_gradient,
+		"curve": _shrink_curve,
+		"radius": 0.08
+	})
+
+func spawn_enemy_death(pos: Vector3) -> void:
+	if not fx_enabled:
+		return
+	_spawn_burst({
+		"pos": pos,
+		"amount": 24,
+		"lifetime": 0.5,
+		"speed_min": 2.5,
+		"speed_max": 6.2,
+		"scale_min": 0.9,
+		"scale_max": 1.65,
+		"gravity": Vector3(0.0, 1.5, 0.0),
+		"direction": Vector3.UP,
+		"spread": 140.0,
+		"mesh": _spark_mesh,
+		"gradient": _death_gradient,
+		"curve": _shrink_curve,
+		"radius": 0.25
+	})
+
+func spawn_explosion(pos: Vector3) -> void:
+	if not fx_enabled:
+		return
+	_spawn_burst({
+		"pos": pos,
+		"amount": 28,
+		"lifetime": 0.45,
+		"speed_min": 4.5,
+		"speed_max": 10.0,
+		"scale_min": 1.1,
+		"scale_max": 2.1,
+		"gravity": Vector3(0.0, -5.0, 0.0),
+		"direction": Vector3.UP,
+		"spread": 180.0,
+		"mesh": _spark_mesh,
+		"gradient": _explosion_gradient,
+		"curve": _shrink_curve,
+		"radius": 0.3
+	})
+
+func spawn_pickup(pos: Vector3, kind: String = "ammo") -> void:
+	if not fx_enabled:
+		return
+	var grad := _ammo_gradient
+	if kind == "heal":
+		grad = _heal_gradient
+	elif kind == "key":
+		grad = _key_gradient
+	_spawn_burst({
+		"pos": pos,
+		"amount": 16,
+		"lifetime": 0.45,
+		"speed_min": 1.8,
+		"speed_max": 4.2,
+		"scale_min": 0.8,
+		"scale_max": 1.4,
+		"gravity": Vector3(0.0, 1.2, 0.0),
+		"direction": Vector3.UP,
+		"spread": 65.0,
+		"mesh": _spark_mesh,
+		"gradient": grad,
+		"curve": _shrink_curve,
+		"radius": 0.22
+	})
+
+func spawn_landing_dust(pos: Vector3) -> void:
+	if not fx_enabled:
+		return
+	_spawn_burst({
+		"pos": pos,
+		"amount": 12,
+		"lifetime": 0.36,
+		"speed_min": 1.4,
+		"speed_max": 3.2,
+		"scale_min": 0.7,
+		"scale_max": 1.25,
+		"gravity": Vector3(0.0, -1.2, 0.0),
+		"direction": Vector3.UP,
+		"spread": 95.0,
+		"flatness": 0.75,
+		"mesh": _dust_mesh,
+		"gradient": _dust_gradient,
+		"curve": _dust_scale_curve,
+		"radius": 0.28
+	})
+
+func spawn_muzzle_flash(pos: Vector3, forward_dir: Vector3) -> void:
+	if not fx_enabled:
+		return
+	_spawn_burst({
+		"pos": pos,
+		"amount": 10,
+		"lifetime": 0.14,
+		"speed_min": 3.5,
+		"speed_max": 7.0,
+		"scale_min": 0.45,
+		"scale_max": 0.85,
+		"gravity": Vector3.ZERO,
+		"direction": forward_dir.normalized() if forward_dir.length_squared() > 0.001 else Vector3.FORWARD,
+		"spread": 32.0,
+		"mesh": _spark_mesh,
+		"gradient": _muzzle_gradient,
+		"curve": _shrink_curve,
+		"radius": 0.04
+	})
+
+func spawn_win_burst(pos: Vector3) -> void:
+	if not fx_enabled:
+		return
+	_spawn_burst({
+		"pos": pos,
+		"amount": 26,
+		"lifetime": 0.75,
+		"speed_min": 2.0,
+		"speed_max": 5.5,
+		"scale_min": 0.9,
+		"scale_max": 1.7,
+		"gravity": Vector3(0.0, 1.0, 0.0),
+		"direction": Vector3.UP,
+		"spread": 85.0,
+		"mesh": _spark_mesh,
+		"gradient": _win_gradient,
+		"curve": _shrink_curve,
+		"radius": 0.65
+	})
+
+func spawn_snowball_impact(pos: Vector3) -> void:
+	if not fx_enabled:
+		return
+	_spawn_burst({
+		"pos": pos,
+		"amount": 14,
+		"lifetime": 0.3,
+		"speed_min": 2.5,
+		"speed_max": 5.5,
+		"scale_min": 0.7,
+		"scale_max": 1.2,
+		"gravity": Vector3(0.0, -7.5, 0.0),
+		"direction": Vector3.UP,
+		"spread": 180.0,
+		"mesh": _spark_mesh,
+		"gradient": _ice_gradient,
+		"curve": _shrink_curve,
+		"radius": 0.1
+	})
+
+func _spawn_burst(cfg: Dictionary) -> void:
+	var scene := get_tree().current_scene
+	if not is_instance_valid(scene):
+		return
+
+	var spawn_pos: Vector3 = cfg.get("pos", Vector3.ZERO)
+	var particles := CPUParticles3D.new()
+	particles.emitting = false
+	particles.amount = int(cfg.get("amount", 16))
+	particles.lifetime = float(cfg.get("lifetime", 0.35))
+	particles.one_shot = true
+	particles.explosiveness = 0.92
+	particles.randomness = 0.25
+	particles.mesh = cfg.get("mesh", _spark_mesh)
+	particles.direction = cfg.get("direction", Vector3.UP)
+	particles.spread = float(cfg.get("spread", 180.0))
+	particles.flatness = float(cfg.get("flatness", 0.0))
+	particles.gravity = cfg.get("gravity", Vector3(0.0, -9.0, 0.0))
+	particles.initial_velocity_min = float(cfg.get("speed_min", 3.0))
+	particles.initial_velocity_max = float(cfg.get("speed_max", 7.0))
+	particles.damping_min = 1.5
+	particles.damping_max = 3.0
+	particles.scale_amount_min = float(cfg.get("scale_min", 0.8))
+	particles.scale_amount_max = float(cfg.get("scale_max", 1.3))
+	particles.scale_amount_curve = cfg.get("curve", _shrink_curve)
+	particles.color_ramp = cfg.get("gradient", _spark_gradient)
+	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	particles.emission_sphere_radius = float(cfg.get("radius", 0.1))
+	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	particles.position = spawn_pos
+
+	scene.add_child(particles)
+	particles.global_position = spawn_pos
+	particles.restart()
+	particles.emitting = true
+	particles.finished.connect(particles.queue_free)

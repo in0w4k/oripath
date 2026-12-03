@@ -334,6 +334,8 @@ func open_menu() -> void:
 	_sync_settings_ui()
 	_refresh_level_select()
 	show()
+	if JuiceManager:
+		JuiceManager.reset_time_scale()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if AudioManager:

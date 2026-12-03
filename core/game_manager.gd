@@ -175,6 +175,8 @@ func _process(delta: float) -> void:
 
 func restart_game() -> void:
 	current_session_id += 1
+	if JuiceManager:
+		JuiceManager.reset_time_scale()
 	Engine.time_scale = 1.0
 	score = 0
 	is_game_over = false
@@ -324,6 +326,8 @@ func load_arena_level(level_id: int) -> void:
 
 func load_chapter(scene: PackedScene) -> void:
 	current_session_id += 1
+	if JuiceManager:
+		JuiceManager.reset_time_scale()
 	Engine.time_scale = 1.0
 	score = 0
 	is_game_over = false
@@ -343,6 +347,8 @@ func start_new_game() -> void:
 
 func return_to_main_menu() -> void:
 	current_session_id += 1
+	if JuiceManager:
+		JuiceManager.reset_time_scale()
 	Engine.time_scale = 1.0
 	score = 0
 	is_game_over = false
