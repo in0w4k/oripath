@@ -6,6 +6,9 @@ extends Camera3D
 
 var target: Node3D = null
 var is_cinematic: bool = false
+var _shake_elapsed: float = 0.0
+var _shake_duration: float = 0.0
+var _shake_strength: float = 0.0
 
 const DEFAULT_Y = 4.2
 const DEFAULT_Z = 8.5
@@ -15,8 +18,35 @@ func _ready() -> void:
 	global_position.y = DEFAULT_Y
 	global_position.z = DEFAULT_Z
 	rotation_degrees = DEFAULT_ROT
+	if JuiceManager:
+		JuiceManager.camera_shake_requested.connect(_on_camera_shake_requested)
+		JuiceManager.fx_toggled.connect(_on_fx_toggled)
+
+func _on_camera_shake_requested(strength: float, duration: float) -> void:
+	if duration <= 0.0 or strength <= 0.0:
+		return
+	_shake_strength = strength
+	_shake_duration = duration
+	_shake_elapsed = 0.0
+
+func _on_fx_toggled(enabled: bool) -> void:
+	if not enabled:
+		_shake_duration = 0.0
+		_shake_elapsed = 0.0
+		h_offset = 0.0
+		v_offset = 0.0
 
 func _process(delta: float) -> void:
+	if _shake_duration > 0.0 and _shake_elapsed < _shake_duration:
+		_shake_elapsed += delta
+		var t := clampf(_shake_elapsed / _shake_duration, 0.0, 1.0)
+		var k := 1.0 - t
+		var mag := _shake_strength * k * k
+		h_offset = randf_range(-mag, mag)
+		v_offset = randf_range(-mag, mag)
+	else:
+		h_offset = 0.0
+		v_offset = 0.0
 	if is_cinematic:
 		return
 	if not target:

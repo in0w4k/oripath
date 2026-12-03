@@ -24,8 +24,16 @@ func take_damage(amount: int) -> void:
 	health_changed.emit(current_health, max_health)
 
 	if current_health == 0:
+		if JuiceManager:
+			var p := get_parent() as Node3D
+			if p:
+				JuiceManager.spawn_enemy_death(p.global_position + Vector3(0.0, 0.5, 0.0))
+			JuiceManager.shake_camera(0.26, 0.35)
 		_trigger_arena_death()
 	else:
+		if JuiceManager:
+			JuiceManager.shake_camera(0.20, 0.24)
+			JuiceManager.hit_stop(0.045)
 		if AudioManager:
 			AudioManager.play_hurt()
 		elif has_node("HurtSound"):

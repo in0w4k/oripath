@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cutc0kun1r780"
 path.s3tc="res://.godot/imported/car1.png-63b1f9a7a791dc9f4a37d770018b08be.s3tc.ctex"
+path.etc2="res://.godot/imported/car1.png-63b1f9a7a791dc9f4a37d770018b08be.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/car1.png"
-dest_files=["res://.godot/imported/car1.png-63b1f9a7a791dc9f4a37d770018b08be.s3tc.ctex"]
+dest_files=["res://.godot/imported/car1.png-63b1f9a7a791dc9f4a37d770018b08be.s3tc.ctex", "res://.godot/imported/car1.png-63b1f9a7a791dc9f4a37d770018b08be.etc2.ctex"]
 
 [params]
 

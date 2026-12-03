@@ -36,6 +36,8 @@ func _physics_process(delta: float) -> void:
 			player.global_position.z - global_position.z
 		).length()
 		if flat_dist <= hit_radius and absf(player.global_position.y - global_position.y) <= 1.6:
+			if JuiceManager:
+				JuiceManager.spawn_snowball_impact(global_position)
 			_damage_player(player)
 			queue_free()
 			return
@@ -53,10 +55,14 @@ func _physics_process(delta: float) -> void:
 		if collider and collider is Node3D:
 			var node := collider as Node3D
 			if node.is_in_group("player"):
+				if JuiceManager:
+					JuiceManager.spawn_snowball_impact(hit.get("position", global_position))
 				_damage_player(node)
 				queue_free()
 				return
 			elif node.name != "Floor" and node.name != "Ceiling":
+				if JuiceManager:
+					JuiceManager.spawn_snowball_impact(hit.get("position", global_position))
 				queue_free()
 				return
 
@@ -68,14 +74,20 @@ func _physics_process(delta: float) -> void:
 			player.global_position.z - global_position.z
 		).length()
 		if flat_dist_after <= hit_radius and absf(player.global_position.y - global_position.y) <= 1.6:
+			if JuiceManager:
+				JuiceManager.spawn_snowball_impact(global_position)
 			_damage_player(player)
 			queue_free()
 
 func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
+		if JuiceManager:
+			JuiceManager.spawn_snowball_impact(global_position)
 		_damage_player(body)
 		queue_free()
 	elif not body.is_in_group("enemies") and body.name != "Floor" and body.name != "Ceiling":
+		if JuiceManager:
+			JuiceManager.spawn_snowball_impact(global_position)
 		queue_free()
 
 func _damage_player(target: Node3D) -> void:

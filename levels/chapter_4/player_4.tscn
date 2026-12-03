@@ -52,7 +52,7 @@ corner_radius_bottom_left = 100
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wlunf"]
 shader = ExtResource("3_hggq8")
 shader_parameter/enable_monochrome = false
-shader_parameter/saturation = 0.0
+shader_parameter/saturation = 0.18
 shader_parameter/shadow_tint = Color(0.02, 0.03, 0.04, 1)
 shader_parameter/mid_tint = Color(0.4, 0.45, 0.48, 1)
 shader_parameter/highlight_tint = Color(0.92, 0.94, 0.96, 1)
@@ -72,8 +72,8 @@ shader_parameter/scanline_count = 720.0
 shader_parameter/scanline_opacity = 0.05
 shader_parameter/scanline_speed = 0.0
 shader_parameter/enable_vignette = true
-shader_parameter/vignette_intensity = 0.65
-shader_parameter/vignette_opacity = 0.6
+shader_parameter/vignette_intensity = 0.55
+shader_parameter/vignette_opacity = 0.42
 shader_parameter/invert_colors = false
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_x8nyt"]

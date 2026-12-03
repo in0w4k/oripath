@@ -22,6 +22,8 @@ func _process(delta: float) -> void:
 
 func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
+		if JuiceManager:
+			JuiceManager.spawn_pickup(global_position + Vector3(0.0, 0.3, 0.0), "key")
 		if GameManager.has_method("collect_key"):
 			GameManager.collect_key(key_id)
 		queue_free()

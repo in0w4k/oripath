@@ -42,6 +42,9 @@ func _ready() -> void:
 	if AudioManager:
 		AudioManager.set_paused_snapshot(false)
 		AudioManager.play_level_music(1.0)
+	if JuiceManager:
+		JuiceManager.apply_post_process_to_scene(self)
+		JuiceManager.spawn_ambient_atmosphere(self, Vector3(0.0, 2.0, 0.0), Vector3(13.5, 1.8, 13.5), 24)
 
 	_load_from_level_data()
 
@@ -168,6 +171,16 @@ func _open_exit_door() -> void:
 
 	if white_door and white_door.has_method("open_door"):
 		white_door.open_door()
+	if white_door and not white_door.get_node_or_null("ExitBeaconLight"):
+		var beacon := OmniLight3D.new()
+		beacon.name = "ExitBeaconLight"
+		beacon.light_color = Color(0.95, 0.98, 1.0, 1.0)
+		beacon.light_energy = 4.2
+		beacon.omni_range = 10.0
+		beacon.position = Vector3(0.0, 0.4, 1.4)
+		white_door.add_child(beacon)
+	if JuiceManager:
+		JuiceManager.shake_camera(0.10, 0.20)
 
 	if door_hint:
 		door_hint.visible = true
@@ -190,6 +203,8 @@ func on_door_entered() -> void:
 	is_ending = true
 	if AudioManager:
 		AudioManager.play_win()
+	if JuiceManager and white_door:
+		JuiceManager.spawn_win_burst(white_door.global_position)
 
 	var lvl_id := level_data.level_id if level_data else 1
 	var bonus := level_data.completion_bonus if level_data else 300

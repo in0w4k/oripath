@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddoyk37jbka7u"
 path.s3tc="res://.godot/imported/white-borders-0009.png-904389d4ff88eff4de5168eafc5d0ccd.s3tc.ctex"
+path.etc2="res://.godot/imported/white-borders-0009.png-904389d4ff88eff4de5168eafc5d0ccd.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/whiteborders/white-borders-0009.png"
-dest_files=["res://.godot/imported/white-borders-0009.png-904389d4ff88eff4de5168eafc5d0ccd.s3tc.ctex"]
+dest_files=["res://.godot/imported/white-borders-0009.png-904389d4ff88eff4de5168eafc5d0ccd.s3tc.ctex", "res://.godot/imported/white-borders-0009.png-904389d4ff88eff4de5168eafc5d0ccd.etc2.ctex"]
 
 [params]
 

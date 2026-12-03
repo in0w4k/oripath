@@ -39,3 +39,21 @@ AI answer: Convert Nurse, Orderly, and Snowman sound nodes to AudioStreamPlayer3
 4. Clean licensed audio assets & dark melancholic style pass
 Me: Replace legacy unverified audio files and 37 MB uncompressed WAVs so every audio asset has a verifiable license in README.md, match OriPath's dark melancholic monochrome style, fix silent Street cars and quiet Dream/Street pickups, and improve player death SFX.
 AI answer: Synthesized 2 seamless stereo loops (76 BPM dark C Phrygian menu theme + 110 BPM melancholic D-minor post-punk/trip-hop level loop) and 31 mono atmospheric SFX WAVs procedurally (own work, CC0). Rebuilt sfx_death.wav (sub impact + minor iron bell + tape slowdown), boosted bright crystalline sfx_pickup_1..2.wav (+2.5 dB), rebuilt sfx_engine_loop.wav with 168–588 Hz harmonics + 3D Doppler on Street cars, removed unused legacy files, and listed every file in README.md.
+
+---
+
+AI_LOG.txt — Week 13 (Visual Effects / Juice Pass)
+
+Used AI agent to scaffold the JuiceManager autoload, VisualShader node graph, mobile-safe particle bursts, camera shake, hit stop, and HUD debug controls, then reviewed every shader connection and lifecycle edge case.
+
+1. VisualShader for Hit Flash + Death Dissolve on Sprite3D
+Me: How do I build a single Shader Graph (VisualShader) in Godot 4 for enemy white hit flash and burning noise dissolve without allocating a new material per hit or breaking Sprite3D textures and FSM tint colors?
+AI answer: Created res://assets/shaders/enemy_hit_dissolve.tres (VisualShader) with Mix(tinted_albedo, flash_color, flash_amount) and Noise + two Step nodes + HDR edge_color gated by step(0.001, dissolve). Duplicated enemy_hit_dissolve_mat.tres once per enemy in Hazard._ready(), synced dynamic Sprite3D textures/modulate only on change, and added Y-billboard facing in Hazard._process().
+
+2. Mobile-safe Particle System bursts across 5+ events
+Me: Add short fading particle bursts for enemy hit, enemy death, Orderly explosion, pickups, landing dust, muzzle flash, snowball impact, and win door without hurting phone FPS or leaking nodes.
+AI answer: Built JuiceManager autoload (core/juice_manager.gd) caching shared QuadMesh, additive/alpha StandardMaterial3D (BILLBOARD_ENABLED + billboard_keep_scale = true), shrink curves, and color gradients once at startup. Each burst spawns 10–28 small CPUParticles3D with one_shot = true and finished.connect(queue_free).
+
+3. Safe Hit Stop, Camera Shake, and Post-Processing readability
+Me: Add camera shake and ~0.05 s hit stop that never freezes the game on pause or scene reload, plus URP-style Bloom, Color Adjustments, Vignette, FPS counter, and a Before/After FX toggle.
+AI answer: Applied scaled-time quadratic shake via Camera3D.h_offset/v_offset, implemented HitStop with ignore_time_scale timer + token guard + reset_time_scale() in _exit_tree()/pause/reloads, tuned WorldEnvironment Glow (threshold 1.15, Screen blend) + Color Adjustments + softer Vignette, disabled SSAO in Dream/Street for Android FPS, and added unscaled FpsCounter + FX: ON/OFF button.

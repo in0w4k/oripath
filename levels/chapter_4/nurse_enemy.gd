@@ -34,19 +34,19 @@ func set_state(new_state: State) -> void:
 				sprite.scale = Vector3.ONE
 		State.CHASE:
 			if sprite:
-				sprite.modulate = Color(1.0, 0.82, 0.82, 1.0)
+				sprite.modulate = Color(0.96, 0.96, 0.96, 1.0)
 				sprite.position.x = 0.0
 				sprite.scale = Vector3.ONE
 		State.WIND_UP:
 			if sprite:
-				sprite.modulate = Color(1.0, 0.2, 0.2, 1.0)
+				sprite.modulate = Color(1.0, 0.68, 0.68, 1.0)
 			if windup_sound:
 				AudioManager.play_node_varied(windup_sound, 0.94, 1.06)
 		State.COOLDOWN:
 			if windup_sound and windup_sound.playing:
 				windup_sound.stop()
 			if sprite:
-				sprite.modulate = Color(0.55, 0.65, 0.85, 1.0)
+				sprite.modulate = Color(0.68, 0.7, 0.74, 1.0)
 				sprite.position.x = 0.0
 
 func apply_effect(_target: Node3D) -> void:
@@ -147,7 +147,7 @@ func _perform_strike() -> void:
 	if sprite:
 		sprite.position = Vector3(0.0, base_sprite_y - 0.12, 0.0)
 		sprite.scale = Vector3(1.42, 0.76, 1.0)
-		sprite.modulate = Color(1.0, 0.1, 0.1, 1.0)
+		sprite.modulate = Color(1.0, 0.58, 0.58, 1.0)
 	if strike_sound:
 		AudioManager.play_node_varied(strike_sound, 0.92, 1.08)
 

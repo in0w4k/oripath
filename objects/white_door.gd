@@ -18,6 +18,8 @@ func open_door() -> void:
 	visible = true
 	monitoring = true
 	is_open = true
+	if JuiceManager:
+		JuiceManager.spawn_win_burst(global_position)
 	if anim_tree:
 		anim_tree["parameters/conditions/is_open"] = true
 	if anim_player:

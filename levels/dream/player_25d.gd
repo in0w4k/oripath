@@ -53,6 +53,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 		if AudioManager:
 			AudioManager.play_jump()
+		if JuiceManager:
+			JuiceManager.spawn_landing_dust(global_position + Vector3(0.0, -0.35, 0.0))
 
 	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 
@@ -79,6 +81,8 @@ func _physics_process(delta: float) -> void:
 	if not _was_on_floor and now_on_floor:
 		if AudioManager:
 			AudioManager.play_land()
+		if JuiceManager:
+			JuiceManager.spawn_landing_dust(global_position + Vector3(0.0, -0.35, 0.0))
 	_was_on_floor = now_on_floor
 
 	for i in get_slide_collision_count():

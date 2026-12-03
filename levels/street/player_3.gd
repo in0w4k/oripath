@@ -37,6 +37,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 		if AudioManager:
 			AudioManager.play_jump()
+		if JuiceManager:
+			JuiceManager.spawn_landing_dust(global_position + Vector3(0.0, -0.92, 0.0))
 	elif not is_on_floor() and Input.is_action_just_released("ui_accept") and velocity.y > 3.2:
 		velocity.y *= 0.65
 
@@ -58,6 +60,8 @@ func _physics_process(delta: float) -> void:
 	if not _was_on_floor and now_on_floor:
 		if AudioManager:
 			AudioManager.play_land()
+		if JuiceManager:
+			JuiceManager.spawn_landing_dust(global_position + Vector3(0.0, -0.92, 0.0))
 	_was_on_floor = now_on_floor
 
 	update_animation(is_sprint, delta)

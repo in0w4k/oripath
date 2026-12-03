@@ -1,7 +1,10 @@
 extends Control
 
+const FPS_COUNTER_SCRIPT: Script = preload("res://ui/fps_counter.gd")
+
 @export var show_dream_tools: bool = false
 
+@onready var layout: Control = $SafeArea/Layout
 @onready var health_label: Label = $SafeArea/Layout/HealthLabel
 @onready var score_label: Label = $SafeArea/Layout/ScorePanel/ScoreLabel
 @onready var notification_label: Label = $SafeArea/Layout/NotificationLabel
@@ -11,6 +14,8 @@ extends Control
 
 var _notice_token: int = 0
 var force_hidden: bool = false
+var fps_label: Label
+var fx_toggle_button: Button
 
 func _ready() -> void:
 	if dream_tools:
@@ -20,9 +25,73 @@ func _ready() -> void:
 	if notification_label:
 		notification_label.text = ""
 
+	_build_debug_overlay()
+
 	GameManager.health_changed.connect(update_health)
 	GameManager.show_notification.connect(show_notification_text)
 	update_health(GameManager.current_health, GameManager.max_health)
+
+func _build_debug_overlay() -> void:
+	if not layout:
+		return
+	fps_label = Label.new()
+	fps_label.name = "FpsLabel"
+	fps_label.set_script(FPS_COUNTER_SCRIPT)
+	fps_label.offset_left = 4.0
+	fps_label.offset_top = 86.0
+	fps_label.offset_right = 156.0
+	fps_label.offset_bottom = 128.0
+	fps_label.add_theme_font_size_override("font_size", 28)
+	fps_label.add_theme_color_override("font_color", Color(0.75, 1.0, 0.78, 1.0))
+	fps_label.add_theme_constant_override("outline_size", 8)
+	fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	layout.add_child(fps_label)
+
+	fx_toggle_button = Button.new()
+	fx_toggle_button.name = "FxToggleButton"
+	fx_toggle_button.focus_mode = Control.FOCUS_NONE
+	fx_toggle_button.offset_left = 164.0
+	fx_toggle_button.offset_top = 84.0
+	fx_toggle_button.offset_right = 296.0
+	fx_toggle_button.offset_bottom = 128.0
+	fx_toggle_button.add_theme_font_size_override("font_size", 20)
+	fx_toggle_button.pressed.connect(_on_fx_toggle_pressed)
+	layout.add_child(fx_toggle_button)
+	_refresh_fx_button(JuiceManager.fx_enabled if JuiceManager else true)
+	if JuiceManager:
+		JuiceManager.fx_toggled.connect(_refresh_fx_button)
+
+func _make_pill_style(bg_col: Color, border_col: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg_col
+	sb.border_width_left = 2
+	sb.border_width_top = 2
+	sb.border_width_right = 2
+	sb.border_width_bottom = 2
+	sb.border_color = border_col
+	sb.corner_radius_top_left = 8
+	sb.corner_radius_top_right = 8
+	sb.corner_radius_bottom_right = 8
+	sb.corner_radius_bottom_left = 8
+	return sb
+
+func _on_fx_toggle_pressed() -> void:
+	if AudioManager:
+		AudioManager.play_ui_click()
+	if JuiceManager:
+		JuiceManager.toggle_fx()
+
+func _refresh_fx_button(enabled: bool) -> void:
+	if not is_instance_valid(fx_toggle_button):
+		return
+	fx_toggle_button.text = "FX: ON" if enabled else "FX: OFF"
+	var bg := Color(0.16, 0.36, 0.2, 0.85) if enabled else Color(0.32, 0.14, 0.14, 0.85)
+	var border := Color(0.55, 0.95, 0.62, 1.0) if enabled else Color(0.95, 0.5, 0.45, 1.0)
+	var style := _make_pill_style(bg, border)
+	fx_toggle_button.add_theme_stylebox_override("normal", style)
+	fx_toggle_button.add_theme_stylebox_override("hover", style)
+	fx_toggle_button.add_theme_stylebox_override("pressed", style)
+	fx_toggle_button.add_theme_color_override("font_color", Color.WHITE)
 
 func _process(_delta: float) -> void:
 	var menu_node := get_tree().get_first_node_in_group("menu") as Control

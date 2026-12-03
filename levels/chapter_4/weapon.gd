@@ -194,6 +194,9 @@ func _spawn_bullet(word: String) -> void:
 		shoot_dir = shoot_dir.rotated(camera.global_transform.basis.x, randf_range(-spread_rad, spread_rad))
 
 	bullet.direction = shoot_dir.normalized()
+	if JuiceManager:
+		JuiceManager.spawn_muzzle_flash(spawn_pos, bullet.direction)
+		JuiceManager.shake_camera(0.03, 0.08)
 
 func reload() -> void:
 	var mag_size := stats.max_ammo if stats else 8

@@ -47,14 +47,14 @@ func set_state(new_state: State) -> void:
 			if sprite:
 				if tex_normal:
 					sprite.texture = tex_normal
-				sprite.modulate = Color(1.0, 0.85, 0.75, 1.0)
+				sprite.modulate = Color(0.96, 0.96, 0.96, 1.0)
 				sprite.position.x = 0.0
 				sprite.scale = Vector3.ONE
 		State.WIND_UP:
 			if sprite:
 				if tex_inflated:
 					sprite.texture = tex_inflated
-				sprite.modulate = Color(1.0, 0.55, 0.35, 1.0)
+				sprite.modulate = Color(1.0, 0.78, 0.7, 1.0)
 			if preboom_sound:
 				AudioManager.play_node_varied(preboom_sound, 0.95, 1.05)
 			_lock_dash_direction()
@@ -62,7 +62,7 @@ func set_state(new_state: State) -> void:
 			if sprite:
 				sprite.position.x = 0.0
 				sprite.scale = Vector3(1.15, 1.15, 1.0)
-				sprite.modulate = Color(1.0, 0.25, 0.25, 1.0)
+				sprite.modulate = Color(1.0, 0.62, 0.58, 1.0)
 		State.STUNNED:
 			if preboom_sound and preboom_sound.playing:
 				preboom_sound.stop()
@@ -73,7 +73,7 @@ func set_state(new_state: State) -> void:
 					sprite.texture = tex_normal
 				sprite.position.x = 0.0
 				sprite.scale = Vector3(1.12, 0.85, 1.0)
-				sprite.modulate = Color(0.65, 0.75, 1.0, 1.0)
+				sprite.modulate = Color(0.68, 0.7, 0.74, 1.0)
 
 func _lock_dash_direction() -> void:
 	if is_instance_valid(player):
@@ -196,6 +196,11 @@ func _explode() -> void:
 		preboom_sound.stop()
 	if boom_sound:
 		AudioManager.play_node_varied(boom_sound, 0.92, 1.08)
+
+	if JuiceManager:
+		JuiceManager.spawn_explosion(global_position + Vector3(0.0, 1.0, 0.0))
+		JuiceManager.shake_camera(0.24, 0.30)
+		JuiceManager.hit_stop(0.055)
 
 	if sprite:
 		if tex_boom:

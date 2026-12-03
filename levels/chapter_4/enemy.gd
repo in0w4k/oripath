@@ -174,9 +174,7 @@ func move_with_wall_avoidance(desired_dir: Vector3, speed_val: float, delta: flo
 func _push_away_from_walls(space_state: PhysicsDirectSpaceState3D, exclude_rids: Array[RID], radius: float) -> void:
 	var origin := global_position + Vector3(0.0, 0.9, 0.0)
 	var dirs: Array[Vector3] = [
-		Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT,
-		Vector3(0.707, 0.0, 0.707), Vector3(-0.707, 0.0, 0.707),
-		Vector3(0.707, 0.0, -0.707), Vector3(-0.707, 0.0, -0.707)
+		Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT
 	]
 	for d in dirs:
 		var q := PhysicsRayQueryParameters3D.create(origin, origin + d * radius, obstacle_mask)

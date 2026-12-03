@@ -16,6 +16,9 @@ func _ready() -> void:
 		target_scene = load("res://levels/chapter_4/world_4.tscn")
 	if not mobile_hud:
 		mobile_hud = find_child("MobileHUD", true, false)
+	if JuiceManager:
+		JuiceManager.apply_post_process_to_scene(self)
+		JuiceManager.spawn_ambient_atmosphere(self, Vector3(2.0, 2.8, 0.0), Vector3(24.0, 2.6, 6.5), 24)
 	_update_hud()
 
 func _process(_delta: float) -> void:
@@ -167,3 +170,4 @@ func reset_shader() -> void:
 		mat.set_shader_parameter("invert_colors", false)
 		mat.set_shader_parameter("target_resolution", Vector2(854, 480))
 		mat.set_shader_parameter("dither_intensity", 0.12)
+		mat.set_shader_parameter("enable_vignette", JuiceManager.fx_enabled if JuiceManager else true)

@@ -60,8 +60,16 @@ sky = SubResource("Sky_2l45m")
 ambient_light_source = 2
 ambient_light_color = Color(0.8431839, 0.8431839, 0.84318376, 1)
 ambient_light_energy = 0.1
-ssao_enabled = true
+tonemap_mode = 2
 glow_enabled = true
+glow_intensity = 0.6
+glow_strength = 0.85
+glow_bloom = 0.12
+glow_blend_mode = 1
+glow_hdr_threshold = 1.15
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.1
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_x8nyt"]
 size = Vector3(100, 2, 100)

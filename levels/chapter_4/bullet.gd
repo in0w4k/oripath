@@ -46,9 +46,10 @@ func _sweep_step(from_pos: Vector3, to_pos: Vector3) -> bool:
 			return false
 
 		var collider: Object = hit.get("collider")
-		if collider is Hazard:
-			global_position = hit.get("position", to_pos)
-			(collider as Hazard).take_damage(damage)
+		var hit_pos: Vector3 = hit.get("position", to_pos)
+		if collider is Hazard and not (collider as Hazard).is_dead:
+			global_position = hit_pos
+			(collider as Hazard).take_damage(damage, hit_pos)
 			queue_free()
 			return true
 
@@ -60,21 +61,25 @@ func _sweep_step(from_pos: Vector3, to_pos: Vector3) -> bool:
 					exclude_rids.append(hit_rid)
 				elif collider is CollisionObject3D:
 					exclude_rids.append((collider as CollisionObject3D).get_rid())
-				cursor = (hit.get("position", to_pos) as Vector3) + direction * 0.02
+				cursor = hit_pos + direction * 0.02
 				continue
 
-		global_position = hit.get("position", to_pos)
+		global_position = hit_pos
+		if JuiceManager:
+			JuiceManager.spawn_hit_sparks(hit_pos, true)
 		queue_free()
 		return true
 
 	return false
 
 func _on_area_entered(area: Area3D) -> void:
-	if area is Hazard:
-		(area as Hazard).take_damage(damage)
+	if area is Hazard and not (area as Hazard).is_dead:
+		(area as Hazard).take_damage(damage, global_position)
 		queue_free()
 
 func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player") or body.name == "Floor" or body.name == "Ceiling":
 		return
+	if JuiceManager:
+		JuiceManager.spawn_hit_sparks(global_position, true)
 	queue_free()

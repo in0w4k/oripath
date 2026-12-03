@@ -44,3 +44,14 @@ Enemy 3D SFX (`SFX`, WAV):
 
 UI (`UI`, WAV):
 - `assets/audio/sfx_ui_click.wav` - menu buttons and checkboxes, synthesized, own work
+
+## Visual Effects Setup (Week 13 — Juice Pass)
+
+Main VFX scripts and shaders:
+- `core/juice_manager.gd` (Autoload): cached particle meshes/materials/curves for 8 gameplay events (`hit`, `enemy death`, `explosion`, `pickup`, `landing dust`, `muzzle flash`, `win / exit door`, `snowball impact`), safe `hit_stop()` with unscaled timer and `_exit_tree()` recovery, `shake_camera()`, and `FX: ON/OFF` switch (`F9` or HUD button).
+- `assets/shaders/enemy_hit_dissolve.tres` (`VisualShader`): node-based hit flash (`Mix` with HDR white `flash_color`) and noise death dissolve (`Step` cutout + HDR glowing `edge_color`), paired with `assets/shaders/dissolve_noise.tres` and `assets/shaders/enemy_hit_dissolve_mat.tres`.
+- `levels/chapter_4/hazard.gd`: duplicates the base enemy material once in `_ready()`, drives hit flash + squash on hit and dissolve before `queue_free()` on kill.
+- `levels/chapter_4/player_4.gd`, `levels/dream/camera_rig.gd`, `levels/street/camera_street.gd`: scaled-time quadratic camera shake on `h_offset`/`v_offset`.
+- `ui/fps_counter.gd`, `levels/chapter_4/hud.gd`, `ui/mobile_hud.gd`: unscaled real-time FPS counter and live `FX: ON/OFF` toggle for Before/After comparison.
+- `WorldEnvironment` + `assets/world/world_psx.gdshader`: tuned Bloom (`glow_hdr_threshold = 1.15`, Screen blend), Color Adjustments, hospital distance fog, and soft Vignette, with SSAO disabled for 30–60 FPS on mobile.
+- Arena & atmosphere polish: ceiling fluorescent light tubes, dark pillar/wall/door trim, exit door beacon light, subtle ambient drifting dust motes across Arena/Street/Dream, and updated monochrome halftone Snowman/Snowball sprites matching Nurse and Orderly.

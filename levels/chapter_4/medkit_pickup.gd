@@ -14,6 +14,8 @@ func _on_body_entered(body: Node3D) -> void:
 		if h and h.has_method("heal"):
 			if h.current_health < h.max_health:
 				h.heal(heal_amount)
+				if JuiceManager:
+					JuiceManager.spawn_pickup(global_position + Vector3(0.0, 0.4, 0.0), "heal")
 				if not AudioManager and sfx:
 					sfx.play()
 				queue_free()

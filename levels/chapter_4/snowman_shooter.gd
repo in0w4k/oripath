@@ -37,15 +37,18 @@ func _setup_aim_beam() -> void:
 	aim_beam_mesh.visible = false
 
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.025
-	cyl.bottom_radius = 0.025
+	cyl.top_radius = 0.014
+	cyl.bottom_radius = 0.014
 	cyl.height = 1.0
 	cyl.radial_segments = 6
+	cyl.cap_top = false
+	cyl.cap_bottom = false
 	aim_beam_mesh.mesh = cyl
 
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.15, 0.15, 0.9)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.95, 0.2, 0.2, 0.55)
 	aim_beam_mesh.material_override = mat
 	add_child(aim_beam_mesh)
 
@@ -71,8 +74,8 @@ func set_state(new_state: State) -> void:
 			if sprite:
 				if tex_aim:
 					sprite.texture = tex_aim
-				sprite.modulate = Color(1.0, 0.65, 0.65, 1.0)
-				sprite.scale = Vector3(1.1, 1.1, 1.0)
+				sprite.modulate = Color(0.96, 0.84, 0.84, 1.0)
+				sprite.scale = Vector3(1.08, 1.08, 1.0)
 			if aim_windup_sound:
 				AudioManager.play_node_varied(aim_windup_sound, 0.94, 1.06)
 			if is_instance_valid(player):
@@ -83,7 +86,7 @@ func set_state(new_state: State) -> void:
 			if sprite:
 				if tex_normal:
 					sprite.texture = tex_normal
-				sprite.modulate = Color(0.7, 0.82, 1.0, 1.0)
+				sprite.modulate = Color(0.74, 0.76, 0.8, 1.0)
 				sprite.scale = Vector3.ONE
 
 func apply_effect(_target: Node3D) -> void:
@@ -151,14 +154,15 @@ func _draw_aim_beam(from_pos: Vector3, to_pos: Vector3) -> void:
 	if not aim_beam_mesh:
 		return
 	var diff := to_pos - from_pos
-	var length := diff.length()
-	if length < 0.05:
+	var full_len := diff.length()
+	var length := full_len - 0.9
+	if length < 0.2:
 		aim_beam_mesh.visible = false
 		return
 
 	aim_beam_mesh.visible = true
-	var mid := from_pos + diff * 0.5
-	var dir := diff / length
+	var dir := diff / full_len
+	var mid := from_pos + dir * (length * 0.5)
 	var up := Vector3.UP
 	if absf(dir.dot(up)) > 0.99:
 		up = Vector3.FORWARD

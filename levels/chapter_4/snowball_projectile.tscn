@@ -17,7 +17,7 @@ max_lifetime = 4.0
 shape = SubResource("SphereShape3D_snowball")
 
 [node name="Sprite3D" type="Sprite3D" parent="."]
-pixel_size = 0.0055
+pixel_size = 0.0028
 billboard = 2
 alpha_cut = 1
 texture = ExtResource("2_proj_tex")

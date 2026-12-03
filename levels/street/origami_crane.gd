@@ -7,6 +7,8 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
+		if JuiceManager:
+			JuiceManager.spawn_pickup(global_position + Vector3(0.0, 0.3, 0.0), "key")
 		var world = get_tree().current_scene
 		if world and world.has_method("collect_crane"):
 			world.collect_crane(crane_id)

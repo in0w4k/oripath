@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://rankwq5d6vps"
 path.s3tc="res://.godot/imported/shadow.png-fa649b8bf20b5924dee4fa3287dfd1b8.s3tc.ctex"
+path.etc2="res://.godot/imported/shadow.png-fa649b8bf20b5924dee4fa3287dfd1b8.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/shadow.png"
-dest_files=["res://.godot/imported/shadow.png-fa649b8bf20b5924dee4fa3287dfd1b8.s3tc.ctex"]
+dest_files=["res://.godot/imported/shadow.png-fa649b8bf20b5924dee4fa3287dfd1b8.s3tc.ctex", "res://.godot/imported/shadow.png-fa649b8bf20b5924dee4fa3287dfd1b8.etc2.ctex"]
 
 [params]
 

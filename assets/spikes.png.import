@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyui2jql8eg1c"
 path.s3tc="res://.godot/imported/spikes.png-8623a6308d30caf0ad1d5cef975bbe78.s3tc.ctex"
+path.etc2="res://.godot/imported/spikes.png-8623a6308d30caf0ad1d5cef975bbe78.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/spikes.png"
-dest_files=["res://.godot/imported/spikes.png-8623a6308d30caf0ad1d5cef975bbe78.s3tc.ctex"]
+dest_files=["res://.godot/imported/spikes.png-8623a6308d30caf0ad1d5cef975bbe78.s3tc.ctex", "res://.godot/imported/spikes.png-8623a6308d30caf0ad1d5cef975bbe78.etc2.ctex"]
 
 [params]
 

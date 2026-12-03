@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://levels/chapter_4/world_4.gd" id="1_world_script"]
 [ext_resource type="Material" path="res://assets/floor.tres" id="2_floor_mat"]
@@ -9,8 +9,8 @@
 [ext_resource type="Resource" path="res://data/levels/level_01.tres" id="7_default_level"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_w4"]
-sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
-ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+sky_horizon_color = Color(0.18, 0.2, 0.23, 1)
+ground_horizon_color = Color(0.12, 0.13, 0.15, 1)
 
 [sub_resource type="Sky" id="Sky_w4"]
 sky_material = SubResource("ProceduralSkyMaterial_w4")
@@ -18,8 +18,35 @@ sky_material = SubResource("ProceduralSkyMaterial_w4")
 [sub_resource type="Environment" id="Environment_w4"]
 background_mode = 2
 sky = SubResource("Sky_w4")
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.35, 0.4, 1)
+ambient_light_energy = 0.35
 tonemap_mode = 2
 glow_enabled = true
+glow_intensity = 0.65
+glow_strength = 0.9
+glow_bloom = 0.14
+glow_blend_mode = 1
+glow_hdr_threshold = 1.15
+glow_hdr_scale = 1.6
+fog_enabled = true
+fog_light_color = Color(0.07, 0.08, 0.1, 1)
+fog_density = 0.022
+adjustment_enabled = true
+adjustment_brightness = 1.02
+adjustment_contrast = 1.12
+adjustment_saturation = 1.12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lamp_tube"]
+shading_mode = 0
+albedo_color = Color(0.95, 0.98, 1, 1)
+emission_enabled = true
+emission = Color(0.92, 0.96, 1, 1)
+emission_energy_multiplier = 2.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark_trim"]
+albedo_color = Color(0.07, 0.075, 0.085, 1)
+roughness = 0.85
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_exit"]
 size = Vector3(2.2, 3.0, 2.2)
@@ -33,7 +60,9 @@ environment = SubResource("Environment_w4")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
-shadow_enabled = true
+light_color = Color(0.85, 0.9, 0.98, 1)
+light_energy = 0.45
+shadow_enabled = false
 
 [node name="Room" type="Node3D" parent="."]
 
@@ -97,31 +126,138 @@ use_collision = true
 size = Vector3(2.2, 4, 2.2)
 material = ExtResource("3_wall_mat")
 
+[node name="WardDetails" type="Node3D" parent="Room"]
+
+[node name="PillarNWBase" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.14, -5.5)
+size = Vector3(2.38, 0.28, 2.38)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="PillarNWCap" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 3.86, -5.5)
+size = Vector3(2.38, 0.28, 2.38)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="PillarNEBase" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.14, -5.5)
+size = Vector3(2.38, 0.28, 2.38)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="PillarNECap" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3.86, -5.5)
+size = Vector3(2.38, 0.28, 2.38)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="PillarSWBase" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.14, 5.5)
+size = Vector3(2.38, 0.28, 2.38)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="PillarSWCap" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 3.86, 5.5)
+size = Vector3(2.38, 0.28, 2.38)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="PillarSEBase" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.14, 5.5)
+size = Vector3(2.38, 0.28, 2.38)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="PillarSECap" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3.86, 5.5)
+size = Vector3(2.38, 0.28, 2.38)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="WallTrimNorth" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -14.7)
+size = Vector3(29.6, 0.3, 0.12)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="WallTrimSouth" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 14.7)
+size = Vector3(29.6, 0.3, 0.12)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="WallTrimEast" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.7, 0.15, 0)
+size = Vector3(0.12, 0.3, 29.6)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="WallTrimWest" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.7, 0.15, 0)
+size = Vector3(0.12, 0.3, 29.6)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="DoorFrameLeft" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.65, -14.72)
+size = Vector3(0.22, 3.3, 0.22)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="DoorFrameRight" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.65, -14.72)
+size = Vector3(0.22, 3.3, 0.22)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="DoorFrameTop" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, -14.72)
+size = Vector3(2.32, 0.22, 0.22)
+material = SubResource("StandardMaterial3D_dark_trim")
+
+[node name="CeilingLamp1" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.96, -8)
+size = Vector3(2.2, 0.08, 0.26)
+material = SubResource("StandardMaterial3D_lamp_tube")
+
+[node name="CeilingLamp2" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.96, -8)
+size = Vector3(2.2, 0.08, 0.26)
+material = SubResource("StandardMaterial3D_lamp_tube")
+
+[node name="CeilingLamp3" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.96, 8)
+size = Vector3(2.2, 0.08, 0.26)
+material = SubResource("StandardMaterial3D_lamp_tube")
+
+[node name="CeilingLamp4" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.96, 8)
+size = Vector3(2.2, 0.08, 0.26)
+material = SubResource("StandardMaterial3D_lamp_tube")
+
+[node name="CeilingLampCenter" type="CSGBox3D" parent="Room/WardDetails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.96, 0)
+size = Vector3(3.0, 0.1, 0.34)
+material = SubResource("StandardMaterial3D_lamp_tube")
+
 [node name="Lights" type="Node3D" parent="Room"]
 
 [node name="OmniLight1" type="OmniLight3D" parent="Room/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.8, -8)
-light_energy = 2.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.65, -8)
+light_color = Color(0.88, 0.93, 1, 1)
+light_energy = 1.85
 omni_range = 15.0
 
 [node name="OmniLight2" type="OmniLight3D" parent="Room/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.8, -8)
-light_energy = 2.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.65, -8)
+light_color = Color(0.88, 0.93, 1, 1)
+light_energy = 1.85
 omni_range = 15.0
 
 [node name="OmniLight3" type="OmniLight3D" parent="Room/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.8, 8)
-light_energy = 2.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.65, 8)
+light_color = Color(0.88, 0.93, 1, 1)
+light_energy = 1.85
 omni_range = 15.0
 
 [node name="OmniLight4" type="OmniLight3D" parent="Room/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.8, 8)
-light_energy = 2.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.65, 8)
+light_color = Color(0.88, 0.93, 1, 1)
+light_energy = 1.85
 omni_range = 15.0
 
 [node name="OmniLightCenter" type="OmniLight3D" parent="Room/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 0)
-light_energy = 3.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, 0)
+light_color = Color(0.95, 0.97, 1, 1)
+light_energy = 2.8
 omni_range = 18.0
 
 [node name="WhiteDoor" parent="." instance=ExtResource("4_white_door")]
