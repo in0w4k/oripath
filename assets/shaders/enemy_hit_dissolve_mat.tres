@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/enemy_hit_dissolve.tres" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/shaders/dissolve_noise.tres" id="2_noise"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/tint_color = Color(1, 1, 1, 1)
+shader_parameter/flash_color = Color(1.5, 1.5, 1.5, 1)
+shader_parameter/flash_amount = 0.0
+shader_parameter/edge_color = Color(2.2, 1.45, 0.85, 1)
+shader_parameter/dissolve = 0.0
+shader_parameter/edge_width = 0.08
+shader_parameter/noise_tex = ExtResource("2_noise")

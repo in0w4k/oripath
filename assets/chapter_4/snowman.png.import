@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3cl6x6h2rb3l"
 path.s3tc="res://.godot/imported/snowman.png-60ac6725d11b792a3ee01515d7cda8df.s3tc.ctex"
+path.etc2="res://.godot/imported/snowman.png-60ac6725d11b792a3ee01515d7cda8df.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/chapter_4/snowman.png"
-dest_files=["res://.godot/imported/snowman.png-60ac6725d11b792a3ee01515d7cda8df.s3tc.ctex"]
+dest_files=["res://.godot/imported/snowman.png-60ac6725d11b792a3ee01515d7cda8df.s3tc.ctex", "res://.godot/imported/snowman.png-60ac6725d11b792a3ee01515d7cda8df.etc2.ctex"]
 
 [params]
 
