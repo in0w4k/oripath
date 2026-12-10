@@ -157,12 +157,13 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -104.0
-offset_top = -255.0
-offset_right = 55.0
-offset_bottom = -229.0
+offset_top = -260.0
+offset_right = 62.0
+offset_bottom = -224.0
 grow_horizontal = 2
 grow_vertical = 2
-flat = true
+theme_override_font_sizes/font_size = 18
+text = "SETTINGS"
 
 [node name="MenuButton" type="Button" parent="." unique_id=1520734298]
 layout_mode = 1
@@ -172,12 +173,13 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -295.0
-offset_top = -255.0
-offset_right = -125.0
-offset_bottom = -229.0
+offset_top = -260.0
+offset_right = -120.0
+offset_bottom = -224.0
 grow_horizontal = 2
 grow_vertical = 2
-flat = true
+theme_override_font_sizes/font_size = 18
+text = "MENU"
 
 [node name="ChaptersButton" type="Button" parent="." unique_id=448133209]
 layout_mode = 1
@@ -186,13 +188,14 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = 73.0
-offset_top = -255.0
-offset_right = 243.0
-offset_bottom = -229.0
+offset_left = 74.0
+offset_top = -260.0
+offset_right = 248.0
+offset_bottom = -224.0
 grow_horizontal = 2
 grow_vertical = 2
-flat = true
+theme_override_font_sizes/font_size = 18
+text = "CHAPTERS"
 
 [node name="MenuContent" type="VBoxContainer" parent="." unique_id=1193298211]
 layout_mode = 1
@@ -201,40 +204,32 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -89.5
-offset_top = -55.0
-offset_right = 89.5
-offset_bottom = 55.0
+offset_left = -150.0
+offset_top = -120.0
+offset_right = 150.0
+offset_bottom = 120.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 10
+alignment = 1
+theme_override_constants/separation = 16
 
-[node name="StartButton" type="TextureButton" parent="MenuContent" unique_id=1910627157]
-custom_minimum_size = Vector2(250, 100)
+[node name="StartButton" type="Button" parent="MenuContent" unique_id=1910627157]
+custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
-texture_normal = ExtResource("3_ytr4m")
-texture_pressed = ExtResource("4_w25hu")
-texture_hover = ExtResource("4_w25hu")
-ignore_texture_size = true
-stretch_mode = 5
+theme_override_font_sizes/font_size = 28
+text = "PLAY"
 
-[node name="RestartButton" type="TextureButton" parent="MenuContent" unique_id=360900897]
-custom_minimum_size = Vector2(250, 100)
+[node name="RestartButton" type="Button" parent="MenuContent" unique_id=360900897]
+custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
-texture_normal = ExtResource("4_l48gv")
-texture_pressed = ExtResource("6_td6mg")
-texture_hover = ExtResource("6_td6mg")
-ignore_texture_size = true
-stretch_mode = 5
+theme_override_font_sizes/font_size = 28
+text = "RESTART"
 
-[node name="QuitButton" type="TextureButton" parent="MenuContent" unique_id=973812172]
-custom_minimum_size = Vector2(250, 100)
+[node name="QuitButton" type="Button" parent="MenuContent" unique_id=973812172]
+custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
-texture_normal = ExtResource("5_ecwwl")
-texture_pressed = ExtResource("8_guify")
-texture_hover = ExtResource("8_guify")
-ignore_texture_size = true
-stretch_mode = 5
+theme_override_font_sizes/font_size = 28
+text = "QUIT"
 
 [node name="SettingsContent" type="VBoxContainer" parent="." unique_id=1552625579]
 visible = false
@@ -244,10 +239,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -165.0
-offset_top = -170.0
-offset_right = 165.0
-offset_bottom = 190.0
+offset_left = -205.0
+offset_top = -188.0
+offset_right = 205.0
+offset_bottom = 212.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 5

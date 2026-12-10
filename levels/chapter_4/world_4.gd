@@ -18,6 +18,7 @@ signal time_updated(seconds_left: float)
 var flicker_lamp: Node3D = null
 
 const SNOWBALL_SCENE: PackedScene = preload("res://levels/chapter_4/snowball_projectile.tscn")
+const UI_FONT: Font = preload("res://assets/fonts/OriPathUI.ttf")
 
 var level_data: LevelData
 var snowball_pool: ObjectPool = null
@@ -39,7 +40,11 @@ func _ready() -> void:
 		level_data = fallback_level_data
 
 	if door_hint:
+		door_hint.font = UI_FONT
+		door_hint.text = tr("DOOR_HINT_3D")
 		door_hint.visible = false
+	if LocaleManager and LocaleManager.has_signal("language_changed"):
+		LocaleManager.language_changed.connect(_on_language_changed)
 
 	if white_door:
 		white_door.player_entered_door.connect(on_door_entered)
@@ -163,7 +168,19 @@ func _load_from_level_data() -> void:
 
 	var hud := player.get_node_or_null("CanvasLayer") if player else null
 	if hud and hud.has_method("setup_level_hud"):
-		hud.setup_level_hud(level_data.level_title, _get_goal_text(), run_score)
+		hud.setup_level_hud(_get_level_title(), _get_goal_text(), run_score)
+
+func _on_language_changed(_lang: String) -> void:
+	if door_hint:
+		door_hint.text = tr("DOOR_HINT_3D")
+	var hud := player.get_node_or_null("CanvasLayer") if player else null
+	if hud and hud.has_method("update_goal") and level_data:
+		hud.update_goal(_get_level_title(), _get_goal_text())
+
+func _get_level_title() -> String:
+	if not level_data:
+		return tr("LVL_1_TITLE")
+	return tr("LVL_%d_TITLE" % clampi(level_data.level_id, 1, 3))
 
 func _activate_ward_layout(level_id: int) -> void:
 	var id := clampi(level_id, 1, 3)
@@ -213,10 +230,10 @@ func _get_goal_text() -> String:
 	if not level_data:
 		return ""
 	if door_opened:
-		return "ИДИ В ДВЕРЬ!"
+		return tr("GOAL_GO_DOOR")
 	if level_data.goal_type == LevelData.GoalType.ELIMINATE:
-		return "УБИТЬ %d / %d" % [kills, level_data.goal_kills]
-	return "ВЫЖИТЬ"
+		return tr("GOAL_ELIMINATE") % [kills, level_data.goal_kills]
+	return tr("GOAL_SURVIVE")
 
 func _process(delta: float) -> void:
 	if flicker_lamp:
@@ -246,7 +263,7 @@ func on_enemy_killed(points: int) -> void:
 	if hud and hud.has_method("update_score"):
 		hud.update_score(run_score)
 	if hud and hud.has_method("update_goal"):
-		hud.update_goal(level_data.level_title, _get_goal_text())
+		hud.update_goal(_get_level_title(), _get_goal_text())
 
 	if level_data.goal_type == LevelData.GoalType.ELIMINATE and not door_opened:
 		if kills >= level_data.goal_kills:
@@ -353,7 +370,7 @@ func _on_survival_timer_timeout() -> void:
 			player.set_input_locked(true)
 		var hud := player.get_node_or_null("CanvasLayer") if player else null
 		if hud and hud.has_method("show_death_screen"):
-			hud.show_death_screen("ВРЕМЯ ВЫШЛО!", kills, run_score, false)
+			hud.show_death_screen(tr("DEATH_TIME_UP"), kills, run_score, false)
 		return
 	_open_exit_door()
 
@@ -399,7 +416,7 @@ func _open_exit_door() -> void:
 
 	var hud := player.get_node_or_null("CanvasLayer") if player else null
 	if hud and hud.has_method("update_goal") and level_data:
-		hud.update_goal(level_data.level_title, _get_goal_text())
+		hud.update_goal(_get_level_title(), _get_goal_text())
 	if hud and hud.has_method("show_escape_banner"):
 		hud.show_escape_banner()
 
@@ -421,7 +438,7 @@ func on_door_entered() -> void:
 		JuiceManager.spawn_win_burst(white_door.global_position)
 
 	var lvl_id := level_data.level_id if level_data else 1
-	var lvl_title := level_data.level_title if level_data else "АРЕНА"
+	var lvl_title := _get_level_title()
 	var bonus := level_data.completion_bonus if level_data else 300
 	var time_bonus := int(survival_timer.time_left) * 5 if level_data and level_data.goal_type == LevelData.GoalType.ELIMINATE else 0
 	var final_score := run_score + bonus + time_bonus

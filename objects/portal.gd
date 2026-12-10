@@ -146,7 +146,7 @@ func trigger_crt_shutdown() -> void:
 	await get_tree().create_timer(1.2, true, false, true).timeout
 
 	var end_label = Label.new()
-	end_label.text = "КОНЕЦ..."
+	end_label.text = tr("END_TEXT")
 	end_label.set_anchors_preset(Control.PRESET_FULL_RECT)
 	end_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	end_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

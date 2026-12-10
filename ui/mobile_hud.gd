@@ -34,7 +34,18 @@ func _ready() -> void:
 	GameManager.show_notification.connect(show_notification_text)
 	if GameManager.has_signal("device_profile_changed"):
 		GameManager.device_profile_changed.connect(func(_idx: int) -> void: _sync_touch_visibility())
+	if LocaleManager and LocaleManager.has_signal("language_changed"):
+		LocaleManager.language_changed.connect(_on_language_changed)
+	_on_language_changed("")
 	update_health(GameManager.current_health, GameManager.max_health)
+
+func _on_language_changed(_lang: String) -> void:
+	_refresh_fx_button(JuiceManager.fx_enabled if JuiceManager else true)
+	if touch_controls:
+		var jump_btn := touch_controls.get_node_or_null("JumpButton")
+		if jump_btn and "button_text" in jump_btn:
+			jump_btn.button_text = tr("TOUCH_JUMP")
+			jump_btn.queue_redraw()
 
 func _sync_touch_visibility() -> void:
 	if touch_controls:
@@ -93,7 +104,7 @@ func _on_fx_toggle_pressed() -> void:
 func _refresh_fx_button(enabled: bool) -> void:
 	if not is_instance_valid(fx_toggle_button):
 		return
-	fx_toggle_button.text = "FX: ON" if enabled else "FX: OFF"
+	fx_toggle_button.text = tr("HUD_FX_ON") if enabled else tr("HUD_FX_OFF")
 	var bg := Color(0.16, 0.36, 0.2, 0.85) if enabled else Color(0.32, 0.14, 0.14, 0.85)
 	var border := Color(0.55, 0.95, 0.62, 1.0) if enabled else Color(0.95, 0.5, 0.45, 1.0)
 	var style := _make_pill_style(bg, border)

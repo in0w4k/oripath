@@ -26,6 +26,8 @@ func _ready() -> void:
 		JuiceManager.spawn_ambient_atmosphere(self, Vector3(2.0, 2.8, 0.0), Vector3(24.0, 2.6, 6.5), 24)
 	_optimize_street_scene()
 	_update_hud()
+	if LocaleManager and LocaleManager.has_signal("language_changed"):
+		LocaleManager.language_changed.connect(func(_l: String) -> void: _update_hud())
 
 func _optimize_street_scene() -> void:
 	var street_root := get_node_or_null("Street")
@@ -92,16 +94,16 @@ func collect_crane(_crane_id: int) -> void:
 	_update_hud()
 	if mobile_hud:
 		if collected_cranes >= total_cranes:
-			mobile_hud.show_notification_text("Все журавлики собраны! Белая Дверь открыта.")
+			mobile_hud.show_notification_text(tr("NOTIF_CRANES_ALL"))
 		else:
-			mobile_hud.show_notification_text("Бумажный журавлик (%d / %d)" % [collected_cranes, total_cranes])
+			mobile_hud.show_notification_text(tr("NOTIF_CRANE") % [collected_cranes, total_cranes])
 	
 	if collected_cranes >= total_cranes:
 		trigger_door_cutscene()
 
 func _update_hud() -> void:
 	if mobile_hud:
-		mobile_hud.set_score_text("Оригами: %d / %d" % [collected_cranes, total_cranes])
+		mobile_hud.set_score_text(tr("HUD_ORIGAMI") % [collected_cranes, total_cranes])
 
 func trigger_door_cutscene() -> void:
 	if player:
@@ -187,7 +189,7 @@ func trigger_crt_shutdown() -> void:
 	await get_tree().create_timer(1.2, true, false, true).timeout
 
 	var end_label = Label.new()
-	end_label.text = "КОНЕЦ..."
+	end_label.text = tr("END_TEXT")
 	end_label.set_anchors_preset(Control.PRESET_FULL_RECT)
 	end_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	end_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

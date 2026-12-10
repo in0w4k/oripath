@@ -24,6 +24,7 @@ buses/default_bus_layout="uid://dlajww5ybqrnt"
 
 [autoload]
 
+LocaleManager="*res://core/locale_manager.gd"
 AudioManager="*res://core/audio_manager.gd"
 JuiceManager="*res://core/juice_manager.gd"
 LoreScreen="*res://core/lore_screen.gd"
@@ -52,6 +53,10 @@ player=""
 world=""
 menu=""
 boxes=""
+
+[gui]
+
+theme/custom_font="res://assets/fonts/OriPathUI.ttf"
 
 [input]
 

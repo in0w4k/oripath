@@ -127,6 +127,7 @@ func play_and_transition(_eyebrow: String, body_text: String, on_complete: Calla
 
 	_body_label.text = body_text
 	_body_label.visible_characters = 0
+	_hint_label.text = tr("LORE_HINT")
 	_hint_label.modulate.a = 0.0
 	_bg.modulate.a = 0.0
 	_post_rect.visible = true

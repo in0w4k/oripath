@@ -169,7 +169,7 @@ func _ready() -> void:
 	score_label.add_theme_font_size_override("font_size", 26)
 	score_label.add_theme_constant_override("outline_size", 6)
 	score_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	score_label.text = "ОЧКИ: 0"
+	score_label.text = tr("HUD_SCORE") % 0
 	score_panel.add_child(score_label)
 
 	fps_label = Label.new()
@@ -202,8 +202,33 @@ func _ready() -> void:
 		JuiceManager.enemy_hit_feedback.connect(_on_enemy_hit_feedback)
 	if GameManager and GameManager.has_signal("device_profile_changed"):
 		GameManager.device_profile_changed.connect(func(_idx: int) -> void: _sync_touch_layout())
+	if LocaleManager and LocaleManager.has_signal("language_changed"):
+		LocaleManager.language_changed.connect(_on_language_changed)
 
 	_sync_touch_layout()
+	_refresh_localized_hud()
+
+var _last_score: int = 0
+
+func _on_language_changed(_lang: String) -> void:
+	_refresh_localized_hud()
+
+func _refresh_localized_hud() -> void:
+	update_score(_last_score)
+	_refresh_fx_button(JuiceManager.fx_enabled if JuiceManager else true)
+	if touch_controls:
+		var fire_btn := touch_controls.get_node_or_null("FireButton")
+		if fire_btn and "button_text" in fire_btn:
+			fire_btn.button_text = tr("TOUCH_FIRE")
+			fire_btn.queue_redraw()
+		var jump_btn := touch_controls.get_node_or_null("JumpButton")
+		if jump_btn and "button_text" in jump_btn:
+			jump_btn.button_text = tr("TOUCH_JUMP")
+			jump_btn.queue_redraw()
+		var rld_btn := touch_controls.get_node_or_null("ReloadButton")
+		if rld_btn and "button_text" in rld_btn:
+			rld_btn.button_text = tr("TOUCH_RLD")
+			rld_btn.queue_redraw()
 
 func _sync_touch_layout() -> void:
 	var show_touch := GameManager.should_show_touch_controls() if GameManager else OS.has_feature("mobile")
@@ -276,7 +301,7 @@ func _on_fx_toggle_pressed() -> void:
 func _refresh_fx_button(enabled: bool) -> void:
 	if not is_instance_valid(fx_toggle_button):
 		return
-	fx_toggle_button.text = "FX: ON" if enabled else "FX: OFF"
+	fx_toggle_button.text = tr("HUD_FX_ON") if enabled else tr("HUD_FX_OFF")
 	var bg := Color(0.16, 0.36, 0.2, 0.85) if enabled else Color(0.32, 0.14, 0.14, 0.85)
 	var border := Color(0.55, 0.95, 0.62, 1.0) if enabled else Color(0.95, 0.5, 0.45, 1.0)
 	var style := _make_pill_style(bg, border, 8)
@@ -307,8 +332,9 @@ func update_goal(title: String, goal_text: String) -> void:
 		level_info_label.text = title + " · " + goal_text
 
 func update_score(score_val: int) -> void:
+	_last_score = score_val
 	if score_label:
-		score_label.text = "ОЧКИ: " + str(score_val)
+		score_label.text = tr("HUD_SCORE") % score_val
 
 func _on_weapon_ammo_changed(in_mag: int, reserve: int) -> void:
 	if ammo_label:
@@ -345,24 +371,24 @@ func update_door_compass(player_pos: Vector3, player_forward: Vector3, door_pos:
 	var to_door := Vector2(door_pos.x - player_pos.x, door_pos.z - player_pos.z)
 	var dist := int(round(to_door.length()))
 	if to_door.length_squared() < 0.01:
-		compass_label.text = "↑ БЕЛАЯ ДВЕРЬ"
+		compass_label.text = tr("DOOR_COMPASS_HERE")
 		return
 	var fwd := Vector2(player_forward.x, player_forward.z).normalized()
 	var dir := to_door.normalized()
 	var dot := fwd.dot(dir)
 	var cross := fwd.x * dir.y - fwd.y * dir.x
 	if dot > 0.65:
-		compass_label.text = "↑ БЕЛАЯ ДВЕРЬ (%d м)" % dist
+		compass_label.text = tr("DOOR_COMPASS_FRONT") % dist
 	elif dot < -0.65:
-		compass_label.text = "↓ БЕЛАЯ ДВЕРЬ СЗАДИ (%d м)" % dist
+		compass_label.text = tr("DOOR_COMPASS_BACK") % dist
 	elif cross > 0.0:
-		compass_label.text = "→ БЕЛАЯ ДВЕРЬ СПРАВА (%d м)" % dist
+		compass_label.text = tr("DOOR_COMPASS_RIGHT") % dist
 	else:
-		compass_label.text = "← БЕЛАЯ ДВЕРЬ СЛЕВА (%d м)" % dist
+		compass_label.text = tr("DOOR_COMPASS_LEFT") % dist
 
 func show_escape_banner() -> void:
 	var banner := Label.new()
-	banner.text = "ВЫХОД ОТКРЫТ!"
+	banner.text = tr("DOOR_EXIT_OPEN")
 	banner.set_anchors_preset(Control.PRESET_CENTER)
 	banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	banner.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -454,7 +480,7 @@ func show_death_screen(quote: String, kills: int, run_score: int, show_revive_of
 	box.add_child(title)
 
 	var stats_lbl := Label.new()
-	stats_lbl.text = "Убийств: %d  ·  Очки: %d" % [kills, run_score]
+	stats_lbl.text = tr("DEATH_STATS") % [kills, run_score]
 	stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stats_lbl.add_theme_font_size_override("font_size", 22)
 	stats_lbl.add_theme_color_override("font_color", Color(0.76, 0.76, 0.8, 1.0))
@@ -466,7 +492,7 @@ func show_death_screen(quote: String, kills: int, run_score: int, show_revive_of
 	box.add_child(btn_box)
 
 	if show_revive_offer:
-		var revive_btn := _make_card_button("+1 ЖИЗНЬ (РЕКЛАМА)", true)
+		var revive_btn := _make_card_button(tr("BTN_REVIVE_AD"), true)
 		revive_btn.pressed.connect(func() -> void:
 			if AudioManager:
 				AudioManager.play_ui_click()
@@ -474,7 +500,7 @@ func show_death_screen(quote: String, kills: int, run_score: int, show_revive_of
 		)
 		btn_box.add_child(revive_btn)
 
-	var retry_btn := _make_card_button("ЗАНОВО", not show_revive_offer)
+	var retry_btn := _make_card_button(tr("BTN_RETRY"), not show_revive_offer)
 	retry_btn.pressed.connect(func() -> void:
 		if AudioManager:
 			AudioManager.play_ui_click()
@@ -482,7 +508,7 @@ func show_death_screen(quote: String, kills: int, run_score: int, show_revive_of
 	)
 	btn_box.add_child(retry_btn)
 
-	var menu_btn := _make_card_button("В МЕНЮ", false)
+	var menu_btn := _make_card_button(tr("BTN_MENU"), false)
 	menu_btn.pressed.connect(func() -> void:
 		if AudioManager:
 			AudioManager.play_ui_click()
@@ -504,7 +530,7 @@ func show_results_screen(
 	var box := _create_end_card_root(Color(0.02, 0.02, 0.03, 0.92))
 
 	var title := Label.new()
-	title.text = "УРОВЕНЬ %d ПРОЙДЕН!" % level_id if has_next_level else "ИСПЫТАНИЕ ПРОЙДЕНО!"
+	title.text = (tr("RES_LEVEL_CLEAR") % level_id) if has_next_level else tr("RES_TRIAL_CLEAR")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 38)
 	title.add_theme_color_override("font_color", Color.WHITE)
@@ -517,9 +543,9 @@ func show_results_screen(
 	sub.add_theme_color_override("font_color", Color(0.72, 0.75, 0.8, 1.0))
 	box.add_child(sub)
 
-	var breakdown_lines := "Враги (%d): +%d  ·  Бонус: +%d" % [kills, kill_score, completion_bonus]
+	var breakdown_lines := tr("RES_BREAKDOWN") % [kills, kill_score, completion_bonus]
 	if time_bonus > 0:
-		breakdown_lines += "  ·  Время: +%d" % time_bonus
+		breakdown_lines += tr("RES_TIME_BONUS") % time_bonus
 	var breakdown := Label.new()
 	breakdown.text = breakdown_lines
 	breakdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -528,7 +554,7 @@ func show_results_screen(
 	box.add_child(breakdown)
 
 	var total_lbl := Label.new()
-	total_lbl.text = "ИТОГО: %d%s" % [total_score, "  ★ НОВЫЙ РЕКОРД!" if is_new_record else ""]
+	total_lbl.text = tr("RES_TOTAL") % [total_score, tr("RES_NEW_RECORD") if is_new_record else ""]
 	total_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	total_lbl.add_theme_font_size_override("font_size", 30)
 	total_lbl.add_theme_color_override("font_color", Color(0.98, 0.86, 0.42, 1.0) if is_new_record else Color.WHITE)
@@ -539,7 +565,7 @@ func show_results_screen(
 	btn_box.add_theme_constant_override("separation", 12)
 	box.add_child(btn_box)
 
-	var primary_text := "СЛЕДУЮЩАЯ ГЛАВА →" if has_next_level else "ПРОСНУТЬСЯ →"
+	var primary_text := tr("BTN_NEXT_CHAPTER") if has_next_level else tr("BTN_WAKE_UP")
 	var next_btn := _make_card_button(primary_text, true)
 	next_btn.pressed.connect(func() -> void:
 		if AudioManager:
@@ -548,7 +574,7 @@ func show_results_screen(
 	)
 	btn_box.add_child(next_btn)
 
-	var retry_btn := _make_card_button("ЗАНОВО", false)
+	var retry_btn := _make_card_button(tr("BTN_RETRY"), false)
 	retry_btn.pressed.connect(func() -> void:
 		if AudioManager:
 			AudioManager.play_ui_click()
@@ -556,7 +582,7 @@ func show_results_screen(
 	)
 	btn_box.add_child(retry_btn)
 
-	var menu_btn := _make_card_button("В МЕНЮ", false)
+	var menu_btn := _make_card_button(tr("BTN_MENU"), false)
 	menu_btn.pressed.connect(func() -> void:
 		if AudioManager:
 			AudioManager.play_ui_click()

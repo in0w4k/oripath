@@ -19,9 +19,14 @@ func _ready() -> void:
 		if l2: l2.text = "⟳"
 		if l3: l3.text = "↺ ■"
 	if mobile_hud:
-		mobile_hud.set_score_text("Ключи: %d / 2" % GameManager.collected_keys.size())
+		mobile_hud.set_score_text(tr("HUD_KEYS") % GameManager.collected_keys.size())
 	GameManager.key_collected.connect(_on_key_collected)
+	if LocaleManager and LocaleManager.has_signal("language_changed"):
+		LocaleManager.language_changed.connect(func(_l: String) -> void:
+			if mobile_hud:
+				mobile_hud.set_score_text(tr("HUD_KEYS") % GameManager.collected_keys.size())
+		)
 
 func _on_key_collected(_key_id: int, total_keys: int) -> void:
 	if mobile_hud:
-		mobile_hud.set_score_text("Ключи: %d / 2" % total_keys)
+		mobile_hud.set_score_text(tr("HUD_KEYS") % total_keys)

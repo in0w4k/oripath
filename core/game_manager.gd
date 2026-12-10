@@ -20,6 +20,7 @@ var music_volume: float = 0.75
 var sfx_volume: float = 0.9
 var is_fullscreen: bool = false
 var is_music_on: bool = true
+var language: String = "ru"
 
 var game_started: bool = false
 var is_game_over: bool = false
@@ -106,6 +107,9 @@ func load_progress() -> void:
 	sfx_volume = save_data.sfx_volume
 	is_fullscreen = save_data.is_fullscreen
 	is_music_on = save_data.is_music_on
+	language = save_data.language
+	if LocaleManager:
+		LocaleManager.set_language(language, true)
 	apply_loaded_settings()
 	save_changed.emit()
 
@@ -118,7 +122,21 @@ func save_progress() -> void:
 	save_data.sfx_volume = sfx_volume
 	save_data.is_fullscreen = is_fullscreen
 	save_data.is_music_on = is_music_on
+	save_data.language = language
 	SaveSystem.save(save_data)
+
+func set_language(lang_code: String) -> void:
+	var clean := lang_code.strip_edges().to_lower()
+	if not (clean in ["kk", "ru", "en"]):
+		clean = "en"
+	language = clean
+	if LocaleManager:
+		LocaleManager.set_language(language, true)
+	save_progress()
+	save_changed.emit()
+
+func get_arena_level_title(level_id: int) -> String:
+	return tr("LVL_%d_TITLE" % clampi(level_id, 1, 3))
 
 func complete_arena_level(level_id: int, run_score: int) -> bool:
 	if not save_data:
@@ -138,6 +156,7 @@ func reset_all_progress() -> void:
 	sfx_volume = save_data.sfx_volume
 	is_fullscreen = save_data.is_fullscreen
 	is_music_on = save_data.is_music_on
+	save_data.language = language
 	selected_level_id = 1
 	apply_loaded_settings()
 	save_changed.emit()
@@ -208,9 +227,9 @@ func collect_key(key_id: int) -> void:
 			AudioManager.play_pickup()
 		key_collected.emit(key_id, collected_keys.size())
 		if collected_keys.size() == 1:
-			show_notification.emit("Собрана часть ключа... (1/2)")
+			show_notification.emit(tr("NOTIF_KEY_1"))
 		if collected_keys.size() >= 2:
-			show_notification.emit("Ключ собран (2/2)!")
+			show_notification.emit(tr("NOTIF_KEY_2"))
 			all_keys_collected.emit()
 
 func has_all_keys() -> bool:
@@ -230,7 +249,9 @@ func reset_health() -> void:
 	health_changed.emit(current_health, max_health)
 
 func get_death_message() -> String:
-	return DEATH_MESSAGES.pick_random().replace("{name}", player_name)
+	var idx := randi() % 6
+	var msg := tr("DEATH_MSG_%d" % idx)
+	return msg.replace("{name}", player_name)
 
 func trigger_death() -> void:
 	if is_game_over:
@@ -297,27 +318,27 @@ func load_story_chapter(chapter_key: String, show_lore: bool = true) -> void:
 	match chapter_key:
 		"dream":
 			eyebrow = ""
-			body = "Потолок исчез первым.\nОстались только углы, тишина и то, что раскололось надвое."
+			body = tr("LORE_DREAM")
 			action = func() -> void: load_chapter(load("res://levels/dream/world_25d.tscn"))
 		"ward_1":
 			eyebrow = ""
-			body = "Белый свет режет глаза. Здесь пахнет хлоркой — и почему-то снегом.\nКто-то зовёт из коридора, но голоса слишком высокие."
+			body = tr("LORE_WARD1")
 			action = func() -> void: load_arena_level(1)
 		"street":
 			eyebrow = ""
-			body = "Дверь не открылась наружу — она просто сменила декорации.\nАсфальт мокрый, фары не тормозят, а в воздухе ещё кружит сложенная бумага."
+			body = tr("LORE_STREET")
 			action = func() -> void: load_chapter(load("res://levels/street/world_3.tscn"))
 		"ward_2":
 			eyebrow = ""
-			body = "Снова кафель. Снова длинный коридор и тёмные стёкла.\nКажется, ты никуда не выходил."
+			body = tr("LORE_WARD2")
 			action = func() -> void: load_arena_level(2)
 		"ward_3":
 			eyebrow = ""
-			body = "Лампы гаснут одна за другой.\nЗа последней дверью тихо — слышны только шаги по ту сторону стены."
+			body = tr("LORE_WARD3")
 			action = func() -> void: load_arena_level(3)
 		"epilogue":
 			eyebrow = ""
-			body = "Утро приходит без звука. Потолок на месте.\nБелый лист на тумбочке больше не шевелится, %s." % player_name
+			body = tr("LORE_EPILOGUE") % player_name
 			action = func() -> void: return_to_main_menu()
 		_:
 			action = func() -> void: load_arena_level(1)

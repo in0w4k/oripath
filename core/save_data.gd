@@ -1,7 +1,7 @@
 class_name SaveData
 extends RefCounted
 
-const CURRENT_VERSION: int = 1
+const CURRENT_VERSION: int = 2
 
 var version: int = CURRENT_VERSION
 var best_score: int = 0
@@ -14,6 +14,7 @@ var music_volume: float = 0.75
 var sfx_volume: float = 0.9
 var is_fullscreen: bool = false
 var is_music_on: bool = true
+var language: String = "ru"
 
 func to_dict() -> Dictionary:
 	return {
@@ -27,7 +28,8 @@ func to_dict() -> Dictionary:
 		"musicVolume": snappedf(music_volume, 0.001),
 		"sfxVolume": snappedf(sfx_volume, 0.001),
 		"isFullscreen": is_fullscreen,
-		"isMusicOn": is_music_on
+		"isMusicOn": is_music_on,
+		"language": language
 	}
 
 static func from_dict(raw: Variant) -> SaveData:
@@ -89,6 +91,10 @@ static func from_dict(raw: Variant) -> SaveData:
 		data.is_fullscreen = bool(dict["isFullscreen"])
 	if dict.has("isMusicOn") and dict["isMusicOn"] is bool:
 		data.is_music_on = bool(dict["isMusicOn"])
+	if dict.has("language") and dict["language"] is String:
+		var lang := (dict["language"] as String).strip_edges().to_lower()
+		if lang in ["kk", "ru", "en"]:
+			data.language = lang
 
 	return data
 
