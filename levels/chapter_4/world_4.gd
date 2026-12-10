@@ -63,7 +63,7 @@ func _ready() -> void:
 		if hud.has_signal("menu_requested"):
 			hud.menu_requested.connect(_on_menu_requested)
 		if hud.has_signal("revive_requested"):
-			hud.revive_requested.connect(revive_player)
+			hud.revive_requested.connect(_on_revive_requested)
 
 	var player_health := player.get_node_or_null("Health") if player else null
 	if player_health and player_health.has_signal("died"):
@@ -287,8 +287,20 @@ func _on_player_died() -> void:
 
 	var hud := player.get_node_or_null("CanvasLayer") if player else null
 	var quote := GameManager.get_death_message() if GameManager else "ВЫ ПОГИБЛИ"
+	var offer_revive := (not has_revived_this_run) and AdManager != null and AdManager.can_show_rewarded()
 	if hud and hud.has_method("show_death_screen"):
-		hud.show_death_screen(quote, kills, run_score, false)
+		hud.show_death_screen(quote, kills, run_score, offer_revive)
+
+func _on_revive_requested() -> void:
+	if not is_player_down or is_ending or has_revived_this_run:
+		return
+	if AdManager and AdManager.can_show_rewarded():
+		# Revive is granted STRICTLY inside AdManager's rewarded_ad_user_earned_reward callback.
+		AdManager.show_rewarded_revive(revive_player, _on_revive_cancelled)
+
+func _on_revive_cancelled() -> void:
+	if is_player_down and AdManager and AdManager.has_method("show_banner"):
+		AdManager.show_banner()
 
 func _freeze_combat_for_death(frozen: bool) -> void:
 	if frozen:
@@ -531,15 +543,18 @@ func trigger_crt_shutdown(
 	elif GameManager:
 		GameManager.return_to_main_menu()
 
-func _finish_results_action(action: Callable) -> void:
-	# Hook point for Task 14-15 Interstitial ad cooldown check before scene transition.
-	action.call()
+func _finish_results_action(action: Callable, allow_interstitial: bool = true) -> void:
+	# Interstitial ONLY between levels (from results screen) and strictly gated by >= 3 min shared cooldown.
+	if allow_interstitial and AdManager and AdManager.has_method("show_interstitial_if_ready"):
+		AdManager.show_interstitial_if_ready(action)
+	else:
+		action.call()
 
 func _on_retry_requested() -> void:
 	_finish_results_action(func() -> void:
 		if GameManager:
 			GameManager.reload_current_level()
-	)
+	, is_ending)
 
 func _on_next_level_requested() -> void:
 	var cur_id := level_data.level_id if level_data else 1
@@ -553,10 +568,10 @@ func _on_next_level_requested() -> void:
 			GameManager.load_story_chapter("ward_3", true)
 		else:
 			GameManager.load_story_chapter("epilogue", true)
-	)
+	, true)
 
 func _on_menu_requested() -> void:
 	_finish_results_action(func() -> void:
 		if GameManager:
 			GameManager.return_to_main_menu()
-	)
+	, is_ending)

@@ -185,6 +185,8 @@ func set_device_profile(idx: int) -> void:
 
 func _reset_runtime_state() -> void:
 	current_session_id += 1
+	if AdManager and AdManager.has_method("hide_banner"):
+		AdManager.hide_banner()
 	if JuiceManager:
 		JuiceManager.reset_time_scale()
 		JuiceManager.set_transition_glitch(false)

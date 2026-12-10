@@ -469,6 +469,8 @@ func _create_end_card_root(bg_color: Color) -> VBoxContainer:
 	return box
 
 func show_death_screen(quote: String, kills: int, run_score: int, show_revive_offer: bool = false) -> void:
+	if AdManager and AdManager.has_method("show_banner"):
+		AdManager.show_banner()
 	var box := _create_end_card_root(Color(0.06, 0.0, 0.0, 0.86))
 
 	var title := Label.new()
@@ -527,6 +529,8 @@ func show_results_screen(
 	is_new_record: bool,
 	has_next_level: bool
 ) -> void:
+	if AdManager and AdManager.has_method("show_banner"):
+		AdManager.show_banner()
 	var box := _create_end_card_root(Color(0.02, 0.02, 0.03, 0.92))
 
 	var title := Label.new()
@@ -592,6 +596,8 @@ func show_results_screen(
 
 func hide_end_overlays() -> void:
 	_is_overlay_active = false
+	if AdManager and AdManager.has_method("hide_banner"):
+		AdManager.hide_banner()
 	if is_instance_valid(end_overlay):
 		end_overlay.queue_free()
 		end_overlay = null

@@ -28,6 +28,7 @@ LocaleManager="*res://core/locale_manager.gd"
 AudioManager="*res://core/audio_manager.gd"
 JuiceManager="*res://core/juice_manager.gd"
 LoreScreen="*res://core/lore_screen.gd"
+AdManager="*res://core/ad_manager.gd"
 GameManager="*res://core/game_manager.tscn"
 
 [display]
@@ -36,6 +37,10 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/AdmobPlugin/plugin.cfg")
 
 [file_customization]
 
