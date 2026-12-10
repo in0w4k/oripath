@@ -4,6 +4,7 @@
 /builds/
 *.apk
 *.aab
+*.mp4
 *.idsig
 *.keystore
 *.jks

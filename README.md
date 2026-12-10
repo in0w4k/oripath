@@ -67,7 +67,7 @@ Hospital ward props (`assets/models/hospital/*.glb`) used across the 3 Ward Aren
 ### Performance & Object Pooling
 - `core/object_pool.gd` (`ObjectPool`): generic node pool with `prewarm()`, `acquire()`, `release()`, `release_all()`, and double-release protection.
 - Pooled entities: player bullets (`levels/chapter_4/weapon.gd` / `bullet.gd`), Snowman snowballs (`world_4.gd` / `snowball_projectile.gd`), one-shot `CPUParticles3D` bursts (`core/juice_manager.gd`), and `SpawnPortal` telegraphs (`levels/chapter_4/spawner.gd`).
-- Mobile GLES3 optimizations: `960×540` `CONTENT_SCALE_MODE_VIEWPORT` (`content_scale_factor = 0.5`), `TONE_MAPPER_LINEAR` (no 64-bit `RGBA16F` FBO), 540p monochrome + 4×4 Bayer dither shader (`assets/world/world_mobile_vignette.gdshader`), and Street window batching (331 `Sprite3D` → 1 `MultiMeshInstance3D`).
+- Mobile GLES3 optimizations: `960×540` `CONTENT_SCALE_MODE_VIEWPORT` (`content_scale_factor = 0.5`), `TONE_MAPPER_LINEAR` (no 64-bit `RGBA16F` FBO), zero-copy animated monochrome film-noise & vignette shader (`assets/world/world_mobile_vignette.gdshader`, no `hint_screen_texture` GMEM stall), pre-desaturated monochrome hospital textures (`assets/models/hospital/*.png`), Street window batching (331 `Sprite3D` → 1 `MultiMeshInstance3D`), and reduced mobile light/outline passes on Street & Ward 4.
 
 ### Localization (`kk / ru / en`)
 - `core/locale_manager.gd` + `assets/translations/ui.csv`: full UI, HUD, lore cutscenes, death/results screens, and notifications localized into Kazakh (`kk`), Russian (`ru`), and English (`en`).
