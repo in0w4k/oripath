@@ -27,20 +27,21 @@ func activate_portal() -> void:
 		var light := OmniLight3D.new()
 		light.name = "ExitBeaconLight"
 		light.light_color = Color(1.0, 0.99, 0.96, 1.0)
-		light.light_energy = 9.0
-		light.omni_range = 18.0
-		light.omni_attenuation = 0.85
+		light.light_energy = 3.0
+		light.omni_range = 10.0
+		light.omni_attenuation = 1.1
 		light.shadow_enabled = false
-		light.position = Vector3(0.0, 0.6, 1.2)
+		light.position = Vector3(0.0, 0.5, 1.0)
 		add_child(light)
 	if not get_node_or_null("PortalHalo"):
 		var halo := MeshInstance3D.new()
 		halo.name = "PortalHalo"
 		var quad := QuadMesh.new()
-		quad.size = Vector2(5.2, 5.6)
+		quad.size = Vector2(3.0, 3.6)
 		var mat := ShaderMaterial.new()
 		mat.shader = HALO_SHADER
-		mat.set_shader_parameter("intensity", 1.55)
+		mat.set_shader_parameter("glow_color", Color(1.0, 0.99, 0.96, 0.42))
+		mat.set_shader_parameter("intensity", 0.55)
 		quad.material = mat
 		halo.mesh = quad
 		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

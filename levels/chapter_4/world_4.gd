@@ -410,16 +410,6 @@ func _open_exit_door() -> void:
 
 	if white_door and white_door.has_method("open_door"):
 		white_door.open_door()
-	if white_door and not white_door.get_node_or_null("ExitBeaconLight"):
-		var beacon := OmniLight3D.new()
-		beacon.name = "ExitBeaconLight"
-		beacon.light_color = Color(1.0, 0.99, 0.96, 1.0)
-		beacon.light_energy = 8.5
-		beacon.omni_range = 20.0
-		beacon.omni_attenuation = 0.85
-		beacon.shadow_enabled = false
-		beacon.position = Vector3(0.0, 0.5, 1.6)
-		white_door.add_child(beacon)
 	if JuiceManager:
 		JuiceManager.shake_camera(0.10, 0.20)
 

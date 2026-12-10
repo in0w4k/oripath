@@ -66,7 +66,7 @@ func open_door() -> void:
 	if portal_halo:
 		tw.tween_property(portal_halo, "scale", Vector3.ONE, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if portal_light:
-		tw.tween_property(portal_light, "light_energy", 9.5, 0.75)
+		tw.tween_property(portal_light, "light_energy", 3.2, 0.75)
 
 func _on_body_entered(body: Node3D) -> void:
 	if not is_open or is_transitioning:
