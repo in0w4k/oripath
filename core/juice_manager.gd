@@ -31,6 +31,9 @@ var _dust_gradient: Gradient
 var _muzzle_gradient: Gradient
 var _win_gradient: Gradient
 var _ice_gradient: Gradient
+var _particle_pool: ObjectPool = null
+var _particle_pool_root: Node3D = null
+var _particle_pool_scene_id: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -442,19 +445,51 @@ func spawn_snowball_impact(pos: Vector3) -> void:
 		"radius": 0.1
 	})
 
+func _ensure_particle_pool(scene: Node) -> ObjectPool:
+	var sid := scene.get_instance_id()
+	if _particle_pool != null and is_instance_valid(_particle_pool_root) and _particle_pool_scene_id == sid:
+		return _particle_pool
+	_particle_pool_scene_id = sid
+	_particle_pool_root = Node3D.new()
+	_particle_pool_root.name = "ParticleBurstPool"
+	scene.add_child(_particle_pool_root)
+	_particle_pool = ObjectPool.new(_create_pooled_particle, _particle_pool_root, 0, 32)
+	_particle_pool.prewarm(16)
+	return _particle_pool
+
+func _create_pooled_particle() -> Node:
+	var particles := CPUParticles3D.new()
+	particles.emitting = false
+	particles.one_shot = true
+	particles.explosiveness = 0.92
+	particles.randomness = 0.25
+	particles.damping_min = 1.5
+	particles.damping_max = 3.0
+	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	particles.finished.connect(_on_pooled_particle_finished.bind(particles))
+	return particles
+
+func _on_pooled_particle_finished(particles: CPUParticles3D) -> void:
+	if is_instance_valid(particles):
+		particles.emitting = false
+		if _particle_pool != null:
+			_particle_pool.release(particles)
+
 func _spawn_burst(cfg: Dictionary) -> void:
 	var scene := get_tree().current_scene
 	if not is_instance_valid(scene):
 		return
 
+	var pool := _ensure_particle_pool(scene)
+	var particles := pool.acquire() as CPUParticles3D
+	if not is_instance_valid(particles):
+		return
+
 	var spawn_pos: Vector3 = cfg.get("pos", Vector3.ZERO)
-	var particles := CPUParticles3D.new()
 	particles.emitting = false
 	particles.amount = int(cfg.get("amount", 16))
 	particles.lifetime = float(cfg.get("lifetime", 0.35))
-	particles.one_shot = true
-	particles.explosiveness = 0.92
-	particles.randomness = 0.25
 	particles.mesh = cfg.get("mesh", _spark_mesh)
 	particles.direction = cfg.get("direction", Vector3.UP)
 	particles.spread = float(cfg.get("spread", 180.0))
@@ -462,19 +497,11 @@ func _spawn_burst(cfg: Dictionary) -> void:
 	particles.gravity = cfg.get("gravity", Vector3(0.0, -9.0, 0.0))
 	particles.initial_velocity_min = float(cfg.get("speed_min", 3.0))
 	particles.initial_velocity_max = float(cfg.get("speed_max", 7.0))
-	particles.damping_min = 1.5
-	particles.damping_max = 3.0
 	particles.scale_amount_min = float(cfg.get("scale_min", 0.8))
 	particles.scale_amount_max = float(cfg.get("scale_max", 1.3))
 	particles.scale_amount_curve = cfg.get("curve", _shrink_curve)
 	particles.color_ramp = cfg.get("gradient", _spark_gradient)
-	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	particles.emission_sphere_radius = float(cfg.get("radius", 0.1))
-	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	particles.position = spawn_pos
-
-	scene.add_child(particles)
 	particles.global_position = spawn_pos
 	particles.restart()
 	particles.emitting = true
-	particles.finished.connect(particles.queue_free)

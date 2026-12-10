@@ -30,6 +30,8 @@ var base_sprite_pos: Vector2
 var last_word_idx: int = -1
 var _fire_button: Control = null
 var _is_mobile: bool = false
+var _bullet_pool: ObjectPool = null
+var _bullet_pool_root: Node3D = null
 
 func _ready() -> void:
 	_is_mobile = GameManager.is_mobile_platform() if GameManager else OS.has_feature("mobile")
@@ -43,7 +45,26 @@ func _ready() -> void:
 		anim_player.play("idle")
 	if sound:
 		sound.bus = &"SFX"
+	_init_bullet_pool.call_deferred()
 	ammo_changed.emit.call_deferred(current_ammo, reserve_ammo)
+
+func _init_bullet_pool() -> void:
+	if not bullet_scene or _bullet_pool != null:
+		return
+	var scene_root := get_tree().current_scene
+	if not is_instance_valid(scene_root):
+		return
+	_bullet_pool_root = Node3D.new()
+	_bullet_pool_root.name = "BulletPool"
+	scene_root.add_child(_bullet_pool_root)
+	_bullet_pool = ObjectPool.new(_create_pooled_bullet, _bullet_pool_root, 0, 48)
+	_bullet_pool.prewarm(24)
+
+func _create_pooled_bullet() -> Node:
+	var b := bullet_scene.instantiate()
+	if b.has_method("set_owner_pool"):
+		b.set_owner_pool(_bullet_pool)
+	return b
 
 func _process(delta: float) -> void:
 	var want_aim := Input.is_action_pressed("aim") and not is_reloading
@@ -225,11 +246,17 @@ func _find_mobile_aim_assist_target(space_state: PhysicsDirectSpaceState3D, cam_
 func _spawn_bullet(word: String, custom_origin: Vector3 = Vector3.INF, custom_dir: Vector3 = Vector3.ZERO) -> void:
 	if not bullet_scene:
 		return
+	if _bullet_pool == null:
+		_init_bullet_pool()
 
-	var bullet := bullet_scene.instantiate()
+	var bullet: Node = _bullet_pool.acquire() if _bullet_pool != null else bullet_scene.instantiate()
+	if not is_instance_valid(bullet):
+		return
+	if bullet.has_method("set_owner_pool") and _bullet_pool != null:
+		bullet.set_owner_pool(_bullet_pool)
+
 	var active_muzzle := muzzle_aim if is_aiming else muzzle_hip
 	var spawn_pos := active_muzzle.global_position if active_muzzle else camera.global_position
-	bullet.position = spawn_pos
 
 	var b_speed := stats.bullet_speed if stats else 25.0
 	var b_damage := stats.bullet_damage if stats else 1
@@ -237,7 +264,8 @@ func _spawn_bullet(word: String, custom_origin: Vector3 = Vector3.INF, custom_di
 	if bullet.has_method("setup"):
 		bullet.setup(word, b_speed, b_damage, b_life)
 
-	get_tree().current_scene.add_child(bullet)
+	if bullet.get_parent() == null:
+		get_tree().current_scene.add_child(bullet)
 	bullet.global_position = spawn_pos
 
 	var aim_res := _find_aim_point(custom_origin, custom_dir)

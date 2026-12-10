@@ -41,10 +41,14 @@ var _portal_ring_mesh: TorusMesh
 var _portal_ring_mat: StandardMaterial3D
 var _portal_wisp_mesh: CylinderMesh
 var _portal_wisp_mat: StandardMaterial3D
+var _portal_pool: ObjectPool = null
+var _portal_pool_root: Node3D = null
+var _spawn_session_token: int = 0
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 	_build_portal_resources()
+	_init_portal_pool()
 	timer.one_shot = true
 	if not timer.timeout.is_connected(_on_timer_timeout):
 		timer.timeout.connect(_on_timer_timeout)
@@ -108,7 +112,68 @@ func _process(delta: float) -> void:
 	if is_spawning:
 		elapsed_time += delta
 
+func _init_portal_pool() -> void:
+	if _portal_pool != null:
+		return
+	_portal_pool_root = Node3D.new()
+	_portal_pool_root.name = "SpawnPortalPool"
+	add_child(_portal_pool_root)
+	_portal_pool = ObjectPool.new(_create_pooled_portal, _portal_pool_root, 0, 16)
+	_portal_pool.prewarm(8)
+
+func _create_pooled_portal() -> Node:
+	var portal := Node3D.new()
+	portal.name = "SpawnPortal"
+
+	var disc := MeshInstance3D.new()
+	disc.mesh = _portal_disc_mesh
+	disc.position.y = 0.03
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	disc.material_override = _portal_disc_mat
+	portal.add_child(disc)
+
+	var ring := MeshInstance3D.new()
+	ring.mesh = _portal_ring_mesh
+	ring.position.y = 0.06
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.material_override = _portal_ring_mat
+	portal.add_child(ring)
+
+	var wisp := MeshInstance3D.new()
+	wisp.mesh = _portal_wisp_mesh
+	wisp.position.y = 1.2
+	wisp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	wisp.material_override = _portal_wisp_mat
+	portal.add_child(wisp)
+
+	var cue := AudioStreamPlayer3D.new()
+	cue.name = "SpawnCue"
+	cue.stream = SPAWN_SOUND
+	cue.bus = &"SFX"
+	cue.volume_db = -4.0
+	cue.unit_size = 6.0
+	cue.max_distance = 24.0
+	portal.add_child(cue)
+	return portal
+
+func _release_portal(portal: Node3D) -> void:
+	if not is_instance_valid(portal):
+		return
+	if portal.has_meta("active_tween"):
+		var tw: Variant = portal.get_meta("active_tween")
+		if tw is Tween and (tw as Tween).is_valid():
+			(tw as Tween).kill()
+		portal.remove_meta("active_tween")
+	var cue := portal.get_node_or_null("SpawnCue") as AudioStreamPlayer3D
+	if cue and cue.playing:
+		cue.stop()
+	if _portal_pool != null:
+		_portal_pool.release(portal)
+	else:
+		portal.queue_free()
+
 func stop_spawning() -> void:
+	_spawn_session_token += 1
 	is_spawning = false
 	if timer:
 		timer.stop()
@@ -116,7 +181,7 @@ func stop_spawning() -> void:
 		pickup_timer.stop()
 	for p in pending_portals:
 		if is_instance_valid(p):
-			p.queue_free()
+			_release_portal(p)
 	pending_portals.clear()
 	pending_total = 0
 	pending_counts = {"nurse": 0, "orderly": 0, "snowman": 0}
@@ -281,50 +346,26 @@ func _begin_enemy_telegraph(scene: PackedScene, spawn_pos: Vector3, type_key: St
 	pending_counts[type_key] = int(pending_counts.get(type_key, 0)) + 1
 
 	var telegraph_time := level_data.telegraph_duration if level_data else 0.85
-	var portal := Node3D.new()
-	portal.name = "SpawnPortal"
-	portal.position = spawn_pos
-
-	var disc := MeshInstance3D.new()
-	disc.mesh = _portal_disc_mesh
-	disc.position.y = 0.03
-	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	disc.material_override = _portal_disc_mat
-	portal.add_child(disc)
-
-	var ring := MeshInstance3D.new()
-	ring.mesh = _portal_ring_mesh
-	ring.position.y = 0.06
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring.material_override = _portal_ring_mat
-	portal.add_child(ring)
-
-	var wisp := MeshInstance3D.new()
-	wisp.mesh = _portal_wisp_mesh
-	wisp.position.y = 1.2
-	wisp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	wisp.material_override = _portal_wisp_mat
-	portal.add_child(wisp)
-
-	var cue := AudioStreamPlayer3D.new()
-	cue.stream = SPAWN_SOUND
-	cue.bus = &"SFX"
-	cue.volume_db = -4.0
-	cue.pitch_scale = randf_range(0.92, 1.08)
-	cue.unit_size = 6.0
-	cue.max_distance = 24.0
-	portal.add_child(cue)
-
+	var portal: Node3D = _portal_pool.acquire() as Node3D if _portal_pool != null else _create_pooled_portal() as Node3D
+	if not is_instance_valid(portal):
+		return
+	if portal.get_parent() == null:
+		add_child(portal)
 	portal.scale = Vector3(0.2, 1.0, 0.2)
-	add_child(portal)
 	portal.global_position = spawn_pos
 	pending_portals.append(portal)
-	cue.play()
 
+	var cue := portal.get_node_or_null("SpawnCue") as AudioStreamPlayer3D
+	if cue:
+		cue.pitch_scale = randf_range(0.92, 1.08)
+		cue.play()
+
+	var token := _spawn_session_token
 	var tw := portal.create_tween()
+	portal.set_meta("active_tween", tw)
 	tw.tween_property(portal, "scale", Vector3(1.1, 1.0, 1.1), telegraph_time * 0.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(portal, "scale", Vector3(0.9, 1.0, 0.9), telegraph_time * 0.35).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(_finish_enemy_spawn.bind(portal, scene, spawn_pos, type_key))
+	tw.tween_callback(_finish_enemy_spawn.bind(portal, scene, spawn_pos, type_key, token))
 
 func assign_patrol_route(enemy_node: Node, spawn_pos: Vector3) -> void:
 	if not (enemy_node is Enemy):
@@ -345,14 +386,15 @@ func assign_patrol_route(enemy_node: Node, spawn_pos: Vector3) -> void:
 			best_idx = i
 	e.current_waypoint_idx = best_idx
 
-func _finish_enemy_spawn(portal: Node3D, scene: PackedScene, spawn_pos: Vector3, type_key: String) -> void:
+func _finish_enemy_spawn(portal: Node3D, scene: PackedScene, spawn_pos: Vector3, type_key: String, token: int) -> void:
+	if token != _spawn_session_token:
+		return
 	pending_total = maxi(0, pending_total - 1)
 	pending_counts[type_key] = maxi(0, int(pending_counts.get(type_key, 0)) - 1)
 	pending_portals.erase(portal)
 
 	if not is_spawning or not is_inside_tree() or not scene:
-		if is_instance_valid(portal):
-			portal.queue_free()
+		_release_portal(portal)
 		return
 
 	var instance := scene.instantiate()
@@ -370,8 +412,9 @@ func _finish_enemy_spawn(portal: Node3D, scene: PackedScene, spawn_pos: Vector3,
 
 	if is_instance_valid(portal):
 		var fade_tw := portal.create_tween()
+		portal.set_meta("active_tween", fade_tw)
 		fade_tw.tween_property(portal, "scale", Vector3(0.05, 0.2, 0.05), 0.2)
-		fade_tw.tween_callback(portal.queue_free)
+		fade_tw.tween_callback(_release_portal.bind(portal))
 
 func _on_pickup_timer_timeout() -> void:
 	if not is_spawning or not level_data or level_data.pickup_scenes.is_empty():

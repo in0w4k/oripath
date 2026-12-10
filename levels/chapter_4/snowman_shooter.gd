@@ -185,10 +185,20 @@ func _fire_snowball() -> void:
 	var flat_aim := Vector3(aim_target_pos.x - spawn_origin.x, aim_target_pos.y - spawn_origin.y, aim_target_pos.z - spawn_origin.z)
 	var fire_dir := flat_aim.normalized() if flat_aim.length_squared() > 0.001 else Vector3.FORWARD
 
-	var proj := projectile_scene.instantiate() as Area3D
 	var start_pos := spawn_origin + fire_dir * 0.65
-	proj.position = start_pos
-	get_tree().current_scene.add_child(proj)
+	var world := get_tree().current_scene
+	var pool: ObjectPool = world.get("snowball_pool") as ObjectPool if world else null
+	var proj: Area3D = null
+	if pool != null:
+		proj = pool.acquire() as Area3D
+		if proj and proj.has_method("set_owner_pool"):
+			proj.set_owner_pool(pool)
+	else:
+		proj = projectile_scene.instantiate() as Area3D
+		proj.position = start_pos
+		world.add_child(proj)
+	if not is_instance_valid(proj):
+		return
 	proj.global_position = start_pos
 	if proj.has_method("setup"):
 		proj.setup(fire_dir, stats.projectile_speed, stats.damage, stats.projectile_hit_radius, stats.projectile_lifetime)

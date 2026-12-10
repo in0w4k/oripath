@@ -17,7 +17,11 @@ signal time_updated(seconds_left: float)
 @onready var world_env: WorldEnvironment = get_node_or_null("WorldEnvironment")
 var flicker_lamp: Node3D = null
 
+const SNOWBALL_SCENE: PackedScene = preload("res://levels/chapter_4/snowball_projectile.tscn")
+
 var level_data: LevelData
+var snowball_pool: ObjectPool = null
+var _snowball_pool_root: Node3D = null
 var is_ending: bool = false
 var is_player_down: bool = false
 var has_revived_this_run: bool = false
@@ -67,7 +71,23 @@ func _ready() -> void:
 		JuiceManager.apply_post_process_to_scene(self)
 		JuiceManager.spawn_ambient_atmosphere(self, Vector3(0.0, 2.0, 0.0), Vector3(13.5, 1.8, 13.5), 24)
 
+	_init_snowball_pool()
 	_load_from_level_data()
+
+func _init_snowball_pool() -> void:
+	if snowball_pool != null:
+		return
+	_snowball_pool_root = Node3D.new()
+	_snowball_pool_root.name = "SnowballPool"
+	add_child(_snowball_pool_root)
+	snowball_pool = ObjectPool.new(_create_pooled_snowball, _snowball_pool_root, 0, 32)
+	snowball_pool.prewarm(16)
+
+func _create_pooled_snowball() -> Node:
+	var sb := SNOWBALL_SCENE.instantiate()
+	if sb.has_method("set_owner_pool"):
+		sb.set_owner_pool(snowball_pool)
+	return sb
 
 func _load_from_level_data() -> void:
 	if not level_data:
@@ -270,6 +290,8 @@ func revive_player() -> void:
 	if GameManager:
 		GameManager.is_game_over = false
 	# Clear any frozen projectiles before unpausing so the player never takes instant hit
+	if snowball_pool != null:
+		snowball_pool.release_all()
 	for child in get_children():
 		if child is Area3D and child.get_script() and "snowball_projectile" in String(child.get_script().resource_path):
 			child.queue_free()
