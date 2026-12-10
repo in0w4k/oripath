@@ -1,9 +1,7 @@
 extends Node
 
-signal score_changed(new_score)
-signal game_won
-signal game_lost
 signal player_name_changed(new_name)
+@warning_ignore("unused_signal")
 signal portal_opened
 signal key_collected(key_id: int, total_keys: int)
 signal all_keys_collected
@@ -16,11 +14,6 @@ signal camera_shake(intensity: float, duration: float)
 
 var device_profile: int = 0
 
-@export var win_score: int = 20
-@export var time_limit: float = 30.0
-
-var score: int = 0
-var time_left: float = 30.0
 var player_name: String = "Игрок"
 var master_volume: float = 0.9
 var music_volume: float = 0.75
@@ -30,7 +23,6 @@ var is_music_on: bool = true
 
 var game_started: bool = false
 var is_game_over: bool = false
-var timer_active: bool = false
 var current_session_id: int = 0
 
 var max_health: int = 3
@@ -48,7 +40,7 @@ const LEVEL_PATHS: Array[String] = [
 	"res://data/levels/level_03.tres"
 ]
 
-const death_messages: Array[String] = [
+const DEATH_MESSAGES: Array[String] = [
 	"Ещё раз?",
 	"Серьёзно?",
 	"Бывает.",
@@ -65,7 +57,6 @@ const death_messages: Array[String] = [
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	time_left = time_limit
 	_load_level_catalog()
 	load_progress()
 	if AudioManager:
@@ -74,6 +65,12 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_progress()
+
+func is_mobile_platform() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+func should_show_touch_controls() -> bool:
+	return is_mobile_platform() or device_profile != 0
 
 func _load_level_catalog() -> void:
 	level_catalog.clear()
@@ -123,12 +120,14 @@ func save_progress() -> void:
 	save_data.is_music_on = is_music_on
 	SaveSystem.save(save_data)
 
-func complete_arena_level(level_id: int, run_score: int) -> void:
+func complete_arena_level(level_id: int, run_score: int) -> bool:
 	if not save_data:
 		save_data = SaveData.new()
+	var prev_best := save_data.get_level_best_score(level_id)
 	save_data.record_level_complete(level_id, run_score, maxi(3, level_catalog.size()))
 	save_progress()
 	save_changed.emit()
+	return run_score > prev_best
 
 func reset_all_progress() -> void:
 	SaveSystem.delete_save()
@@ -154,7 +153,7 @@ func _input(event: InputEvent) -> void:
 
 func set_device_profile(idx: int) -> void:
 	device_profile = idx
-	if not OS.has_feature("mobile") and DisplayServer.get_name() != "headless":
+	if not is_mobile_platform() and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		match idx:
 			0:
@@ -165,60 +164,26 @@ func set_device_profile(idx: int) -> void:
 				DisplayServer.window_set_size(Vector2i(1200, 900))
 	device_profile_changed.emit(device_profile)
 
-func _process(delta: float) -> void:
-	if not timer_active or is_game_over or not game_started or get_tree().paused:
-		return
-	time_left -= delta
-	if time_left <= 0:
-		time_left = 0
-		lose()
-
-func restart_game() -> void:
+func _reset_runtime_state() -> void:
 	current_session_id += 1
 	if JuiceManager:
 		JuiceManager.reset_time_scale()
+		JuiceManager.set_transition_glitch(false)
 	Engine.time_scale = 1.0
-	score = 0
 	is_game_over = false
-	time_left = time_limit
 	reset_keys()
 	reset_health()
 	get_tree().paused = false
+
+func restart_game() -> void:
+	_reset_runtime_state()
 	if AudioManager:
 		AudioManager.set_paused_snapshot(false)
 		AudioManager.play_level_music(1.0)
 	get_tree().reload_current_scene()
 
-func add_score(value: int) -> void:
-	if is_game_over:
-		return
-	score += value
-	score_changed.emit(score)
-	if AudioManager:
-		AudioManager.play_pickup()
-	if score >= win_score:
-		win()
-
-func win() -> void:
-	is_game_over = true
-	stop_timer()
-	if AudioManager:
-		AudioManager.play_win()
-	game_won.emit()
-	portal_opened.emit()
-
-func lose() -> void:
-	if is_game_over:
-		return
-	is_game_over = true
-	if AudioManager:
-		AudioManager.play_lose()
-	game_lost.emit()
-	Engine.time_scale = 0.3
-	var session := current_session_id
-	await get_tree().create_timer(3.0, true, false, true).timeout
-	if session == current_session_id:
-		restart_game()
+func reload_current_level() -> void:
+	restart_game()
 
 func save_settings() -> void:
 	save_progress()
@@ -229,19 +194,12 @@ func load_settings() -> void:
 func apply_loaded_settings() -> void:
 	if AudioManager:
 		AudioManager.apply_volumes(master_volume, music_volume, sfx_volume, is_music_on)
-	if not OS.has_feature("mobile") and DisplayServer.get_name() != "headless":
+	if not is_mobile_platform() and DisplayServer.get_name() != "headless":
 		if is_fullscreen:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
 		else:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	player_name_changed.emit(player_name)
-
-func start_timer() -> void:
-	time_left = time_limit
-	timer_active = true
-
-func stop_timer() -> void:
-	timer_active = false
 
 func collect_key(key_id: int) -> void:
 	if not collected_keys.has(key_id):
@@ -262,9 +220,7 @@ func reset_keys() -> void:
 	collected_keys.clear()
 
 func take_damage(amount: int = 1) -> void:
-	current_health -= amount
-	if current_health <= 0:
-		current_health = 0
+	current_health = clampi(current_health - amount, 0, max_health)
 	health_changed.emit(current_health, max_health)
 	if current_health <= 0:
 		trigger_death()
@@ -274,7 +230,7 @@ func reset_health() -> void:
 	health_changed.emit(current_health, max_health)
 
 func get_death_message() -> String:
-	return death_messages.pick_random().replace("{name}", player_name)
+	return DEATH_MESSAGES.pick_random().replace("{name}", player_name)
 
 func trigger_death() -> void:
 	if is_game_over:
@@ -325,39 +281,63 @@ func load_arena_level(level_id: int) -> void:
 	load_chapter(load("res://levels/chapter_4/world_4.tscn"))
 
 func load_chapter(scene: PackedScene) -> void:
-	current_session_id += 1
-	if JuiceManager:
-		JuiceManager.reset_time_scale()
-	Engine.time_scale = 1.0
-	score = 0
-	is_game_over = false
+	if not scene:
+		return
+	_reset_runtime_state()
 	game_started = true
-	time_left = time_limit
-	timer_active = false
-	reset_keys()
-	reset_health()
-	get_tree().paused = false
 	if AudioManager:
 		AudioManager.set_paused_snapshot(false)
 		AudioManager.play_level_music(1.0)
 	get_tree().change_scene_to_packed(scene)
 
+func load_story_chapter(chapter_key: String, show_lore: bool = true) -> void:
+	var eyebrow := ""
+	var body := ""
+	var action: Callable
+	match chapter_key:
+		"dream":
+			eyebrow = ""
+			body = "Потолок исчез первым.\nОстались только углы, тишина и то, что раскололось надвое."
+			action = func() -> void: load_chapter(load("res://levels/dream/world_25d.tscn"))
+		"ward_1":
+			eyebrow = ""
+			body = "Белый свет режет глаза. Здесь пахнет хлоркой — и почему-то снегом.\nКто-то зовёт из коридора, но голоса слишком высокие."
+			action = func() -> void: load_arena_level(1)
+		"street":
+			eyebrow = ""
+			body = "Дверь не открылась наружу — она просто сменила декорации.\nАсфальт мокрый, фары не тормозят, а в воздухе ещё кружит сложенная бумага."
+			action = func() -> void: load_chapter(load("res://levels/street/world_3.tscn"))
+		"ward_2":
+			eyebrow = ""
+			body = "Снова кафель. Снова длинный коридор и тёмные стёкла.\nКажется, ты никуда не выходил."
+			action = func() -> void: load_arena_level(2)
+		"ward_3":
+			eyebrow = ""
+			body = "Лампы гаснут одна за другой.\nЗа последней дверью тихо — слышны только шаги по ту сторону стены."
+			action = func() -> void: load_arena_level(3)
+		"epilogue":
+			eyebrow = ""
+			body = "Утро приходит без звука. Потолок на месте.\nБелый лист на тумбочке больше не шевелится, %s." % player_name
+			action = func() -> void: return_to_main_menu()
+		_:
+			action = func() -> void: load_arena_level(1)
+
+	if show_lore and LoreScreen and body != "":
+		LoreScreen.play_and_transition(eyebrow, body, action)
+	else:
+		action.call()
+
 func start_new_game() -> void:
-	load_arena_level(get_highest_unlocked_level())
+	if save_data and save_data.completed_levels.is_empty():
+		load_story_chapter("dream", true)
+	else:
+		var lvl := get_highest_unlocked_level()
+		load_story_chapter("ward_%d" % lvl, true)
 
 func return_to_main_menu() -> void:
-	current_session_id += 1
-	if JuiceManager:
-		JuiceManager.reset_time_scale()
-	Engine.time_scale = 1.0
-	score = 0
-	is_game_over = false
+	_reset_runtime_state()
 	game_started = false
-	time_left = time_limit
-	timer_active = false
-	reset_keys()
-	reset_health()
-	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if AudioManager:
 		AudioManager.set_paused_snapshot(false)
 		AudioManager.play_menu_music(1.0)

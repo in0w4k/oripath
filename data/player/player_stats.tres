@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_script")
-move_speed = 5.2
-jump_velocity = 4.5
+move_speed = 5.6
+jump_velocity = 4.6
 mouse_sensitivity = 0.002
-touch_look_sensitivity = 0.004
+touch_look_sensitivity = 0.0045
 max_health = 3
-invincibility_duration = 0.6
+invincibility_duration = 0.9

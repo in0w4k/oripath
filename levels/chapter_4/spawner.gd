@@ -11,15 +11,40 @@ var pending_portals: Array[Node3D] = []
 var pending_counts: Dictionary = {"nurse": 0, "orderly": 0, "snowman": 0}
 var pending_total: int = 0
 
-const PATROL_ROUTES: Array = [
-	[Vector3(-10.0, 0.0, -10.0), Vector3(10.0, 0.0, -10.0), Vector3(10.0, 0.0, 10.0), Vector3(-10.0, 0.0, 10.0)],
-	[Vector3(-10.0, 0.0, 10.0), Vector3(10.0, 0.0, 10.0), Vector3(10.0, 0.0, -10.0), Vector3(-10.0, 0.0, -10.0)],
-	[Vector3(0.0, 0.0, -8.5), Vector3(3.2, 0.0, -3.2), Vector3(8.5, 0.0, 0.0), Vector3(3.2, 0.0, 3.2), Vector3(0.0, 0.0, 8.5), Vector3(-3.2, 0.0, 3.2), Vector3(-8.5, 0.0, 0.0), Vector3(-3.2, 0.0, -3.2)],
-	[Vector3(0.0, 0.0, -8.5), Vector3(-3.2, 0.0, -3.2), Vector3(-8.5, 0.0, 0.0), Vector3(-3.2, 0.0, 3.2), Vector3(0.0, 0.0, 8.5), Vector3(3.2, 0.0, 3.2), Vector3(8.5, 0.0, 0.0), Vector3(3.2, 0.0, -3.2)]
-]
+const PATROL_ROUTES_BY_LAYOUT: Dictionary = {
+	1: [
+		[Vector3(-9.2, 0.0, -9.2), Vector3(9.2, 0.0, -9.2), Vector3(9.2, 0.0, 9.2), Vector3(-9.2, 0.0, 9.2)],
+		[Vector3(-9.2, 0.0, 9.2), Vector3(9.2, 0.0, 9.2), Vector3(9.2, 0.0, -9.2), Vector3(-9.2, 0.0, -9.2)],
+		[Vector3(0.0, 0.0, -8.5), Vector3(0.0, 0.0, 8.5), Vector3(-9.0, 0.0, 0.0), Vector3(9.0, 0.0, 0.0)],
+	],
+	2: [
+		[Vector3(0.0, 0.0, -8.2), Vector3(-9.1, 0.0, -8.2), Vector3(-9.1, 0.0, 8.2), Vector3(0.0, 0.0, 8.2)],
+		[Vector3(0.0, 0.0, -8.2), Vector3(9.1, 0.0, -8.2), Vector3(9.1, 0.0, 8.2), Vector3(0.0, 0.0, 8.2)],
+		[Vector3(0.0, 0.0, -11.5), Vector3(0.0, 0.0, 11.5)],
+	],
+	3: [
+		[Vector3(0.0, 0.0, -8.5), Vector3(7.2, 0.0, -6.5), Vector3(9.0, 0.0, 0.0), Vector3(7.2, 0.0, 6.5), Vector3(0.0, 0.0, 8.0), Vector3(-7.2, 0.0, 6.5), Vector3(-9.0, 0.0, 0.0), Vector3(-7.2, 0.0, -6.5)],
+		[Vector3(0.0, 0.0, -8.5), Vector3(-7.2, 0.0, -6.5), Vector3(-9.0, 0.0, 0.0), Vector3(-7.2, 0.0, 6.5), Vector3(0.0, 0.0, 8.0), Vector3(7.2, 0.0, 6.5), Vector3(9.0, 0.0, 0.0), Vector3(7.2, 0.0, -6.5)],
+	],
+}
+
+var active_layout_id: int = 1
+
+func set_layout_id(id: int) -> void:
+	active_layout_id = clampi(id, 1, 3)
+
+const SPAWN_SOUND: AudioStream = preload("res://assets/audio/sfx_enemy_spawn.wav")
+
+var _portal_disc_mesh: CylinderMesh
+var _portal_disc_mat: StandardMaterial3D
+var _portal_ring_mesh: TorusMesh
+var _portal_ring_mat: StandardMaterial3D
+var _portal_wisp_mesh: CylinderMesh
+var _portal_wisp_mat: StandardMaterial3D
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
+	_build_portal_resources()
 	timer.one_shot = true
 	if not timer.timeout.is_connected(_on_timer_timeout):
 		timer.timeout.connect(_on_timer_timeout)
@@ -28,6 +53,40 @@ func _ready() -> void:
 	pickup_timer.name = "PickupTimer"
 	pickup_timer.timeout.connect(_on_pickup_timer_timeout)
 	add_child(pickup_timer)
+
+func _build_portal_resources() -> void:
+	_portal_disc_mesh = CylinderMesh.new()
+	_portal_disc_mesh.top_radius = 0.85
+	_portal_disc_mesh.bottom_radius = 0.85
+	_portal_disc_mesh.height = 0.04
+	_portal_disc_mesh.radial_segments = 16
+
+	_portal_disc_mat = StandardMaterial3D.new()
+	_portal_disc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_portal_disc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_portal_disc_mat.albedo_color = Color(0.04, 0.04, 0.04, 0.88)
+
+	_portal_ring_mesh = TorusMesh.new()
+	_portal_ring_mesh.inner_radius = 0.72
+	_portal_ring_mesh.outer_radius = 0.88
+	_portal_ring_mesh.rings = 16
+	_portal_ring_mesh.ring_segments = 8
+
+	_portal_ring_mat = StandardMaterial3D.new()
+	_portal_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_portal_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_portal_ring_mat.albedo_color = Color(0.95, 0.95, 0.95, 0.9)
+
+	_portal_wisp_mesh = CylinderMesh.new()
+	_portal_wisp_mesh.top_radius = 0.18
+	_portal_wisp_mesh.bottom_radius = 0.55
+	_portal_wisp_mesh.height = 2.4
+	_portal_wisp_mesh.radial_segments = 12
+
+	_portal_wisp_mat = StandardMaterial3D.new()
+	_portal_wisp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_portal_wisp_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_portal_wisp_mat.albedo_color = Color(0.88, 0.88, 0.88, 0.25)
 
 func configure_from_level(data: LevelData) -> void:
 	stop_spawning()
@@ -227,48 +286,28 @@ func _begin_enemy_telegraph(scene: PackedScene, spawn_pos: Vector3, type_key: St
 	portal.position = spawn_pos
 
 	var disc := MeshInstance3D.new()
-	var disc_mesh := CylinderMesh.new()
-	disc_mesh.top_radius = 0.85
-	disc_mesh.bottom_radius = 0.85
-	disc_mesh.height = 0.04
-	disc.mesh = disc_mesh
+	disc.mesh = _portal_disc_mesh
 	disc.position.y = 0.03
-	var disc_mat := StandardMaterial3D.new()
-	disc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	disc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	disc_mat.albedo_color = Color(0.04, 0.04, 0.04, 0.88)
-	disc.material_override = disc_mat
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	disc.material_override = _portal_disc_mat
 	portal.add_child(disc)
 
 	var ring := MeshInstance3D.new()
-	var ring_mesh := TorusMesh.new()
-	ring_mesh.inner_radius = 0.72
-	ring_mesh.outer_radius = 0.88
-	ring.mesh = ring_mesh
+	ring.mesh = _portal_ring_mesh
 	ring.position.y = 0.06
-	var ring_mat := StandardMaterial3D.new()
-	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ring_mat.albedo_color = Color(0.95, 0.95, 0.95, 0.9)
-	ring.material_override = ring_mat
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.material_override = _portal_ring_mat
 	portal.add_child(ring)
 
 	var wisp := MeshInstance3D.new()
-	var wisp_mesh := CylinderMesh.new()
-	wisp_mesh.top_radius = 0.18
-	wisp_mesh.bottom_radius = 0.55
-	wisp_mesh.height = 2.4
-	wisp.mesh = wisp_mesh
+	wisp.mesh = _portal_wisp_mesh
 	wisp.position.y = 1.2
-	var wisp_mat := StandardMaterial3D.new()
-	wisp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	wisp_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	wisp_mat.albedo_color = Color(0.88, 0.88, 0.88, 0.25)
-	wisp.material_override = wisp_mat
+	wisp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	wisp.material_override = _portal_wisp_mat
 	portal.add_child(wisp)
 
 	var cue := AudioStreamPlayer3D.new()
-	cue.stream = preload("res://assets/audio/sfx_enemy_spawn.wav")
+	cue.stream = SPAWN_SOUND
 	cue.bus = &"SFX"
 	cue.volume_db = -4.0
 	cue.pitch_scale = randf_range(0.92, 1.08)
@@ -291,7 +330,8 @@ func assign_patrol_route(enemy_node: Node, spawn_pos: Vector3) -> void:
 	if not (enemy_node is Enemy):
 		return
 	var e := enemy_node as Enemy
-	var raw_route: Array = PATROL_ROUTES[randi() % PATROL_ROUTES.size()]
+	var routes: Array = PATROL_ROUTES_BY_LAYOUT.get(active_layout_id, PATROL_ROUTES_BY_LAYOUT[1])
+	var raw_route: Array = routes[randi() % routes.size()]
 	var typed_route: Array[Vector3] = []
 	for pt in raw_route:
 		typed_route.append(pt as Vector3)

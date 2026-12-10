@@ -4,9 +4,5 @@
 
 [resource]
 next_pass = ExtResource("1_k4bba")
-heightmap_scale = 0.05
-heightmap_deep_parallax = true
-heightmap_min_layers = 8
-heightmap_max_layers = 32
-uv1_scale = Vector3(3, 3, 3)
-uv1_triplanar = true
+roughness = 0.85
+metallic_specular = 0.15

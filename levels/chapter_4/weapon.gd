@@ -28,8 +28,13 @@ var is_reloading: bool = false
 var sway_time: float = 0.0
 var base_sprite_pos: Vector2
 var last_word_idx: int = -1
+var _fire_button: Control = null
+var _is_mobile: bool = false
 
 func _ready() -> void:
+	_is_mobile = GameManager.is_mobile_platform() if GameManager else OS.has_feature("mobile")
+	if player:
+		_fire_button = player.get_node_or_null("CanvasLayer/SafeArea/Layout/TouchControls/FireButton") as Control
 	current_ammo = stats.max_ammo if stats else 8
 	reserve_ammo = stats.reserve_ammo if stats else 16
 	if sprite:
@@ -56,7 +61,15 @@ func _process(delta: float) -> void:
 
 	_handle_weapon_sway(delta)
 
-	if Input.is_action_just_pressed("fire"):
+	var want_fire := false
+	if _is_mobile:
+		# On Android, emulate_mouse_from_touch turns ANY screen touch (including joystick) into MOUSE_BUTTON_LEFT.
+		# Read FireButton state directly so ONLY pressing FIRE shoots!
+		want_fire = _fire_button != null and bool(_fire_button.get("is_pressed_down"))
+	else:
+		want_fire = Input.is_action_pressed("fire")
+
+	if want_fire:
 		shoot()
 	elif Input.is_action_just_pressed("reload"):
 		reload()
@@ -82,7 +95,15 @@ func _handle_weapon_sway(delta: float) -> void:
 		sway_time = 0.0
 		sprite.position = sprite.position.lerp(base_sprite_pos, delta * 10.0)
 
-func shoot() -> void:
+func shoot_at_screen_pos(screen_pos: Vector2) -> void:
+	if not camera:
+		shoot()
+		return
+	var ray_orig := camera.project_ray_origin(screen_pos)
+	var ray_dir := camera.project_ray_normal(screen_pos)
+	shoot(ray_orig, ray_dir)
+
+func shoot(custom_origin: Vector3 = Vector3.INF, custom_dir: Vector3 = Vector3.ZERO) -> void:
 	if not can_shoot or is_reloading:
 		return
 
@@ -122,7 +143,7 @@ func shoot() -> void:
 			anim_player.stop()
 			anim_player.play(shoot_anim)
 
-	_spawn_bullet(word)
+	_spawn_bullet(word, custom_origin, custom_dir)
 
 	var rate := stats.fire_rate if stats else 0.25
 	await get_tree().create_timer(rate).timeout
@@ -131,15 +152,22 @@ func shoot() -> void:
 	if not is_reloading and anim_player:
 		anim_player.play("aim_idle" if is_aiming else "idle")
 
-func _find_aim_point() -> Vector3:
+func _find_aim_point(custom_origin: Vector3 = Vector3.INF, custom_dir: Vector3 = Vector3.ZERO) -> Dictionary:
 	if camera:
 		var space_state := camera.get_world_3d().direct_space_state
-		var cam_pos := camera.global_position
-		var cam_fwd := -camera.global_transform.basis.z
+		var cam_pos := custom_origin if custom_origin != Vector3.INF else camera.global_position
+		var cam_fwd := custom_dir.normalized() if custom_dir.length_squared() > 0.001 else -camera.global_transform.basis.z
 		var end_pos := cam_pos + cam_fwd * 100.0
 		var exclude_rids: Array[RID] = []
 		if player is CollisionObject3D:
 			exclude_rids.append((player as CollisionObject3D).get_rid())
+
+		# Mobile aim-assist: if a visible enemy is within 10 deg of aim/tap ray, lock cleanly onto torso.
+		var use_assist := GameManager.should_show_touch_controls() if GameManager else OS.has_feature("mobile")
+		if use_assist:
+			var assist_point := _find_mobile_aim_assist_target(space_state, cam_pos, cam_fwd, exclude_rids)
+			if assist_point != Vector3.INF:
+				return {"pos": assist_point, "assisted": true}
 
 		var cursor := cam_pos
 		for _i in range(6):
@@ -149,24 +177,52 @@ func _find_aim_point() -> Vector3:
 			query.exclude = exclude_rids
 			var hit := space_state.intersect_ray(query)
 			if hit.is_empty():
-				return end_pos
+				return {"pos": end_pos, "assisted": false}
 			var collider: Object = hit.get("collider")
 			if collider is Hazard:
-				return hit.get("position", end_pos)
+				return {"pos": hit.get("position", end_pos), "assisted": true}
 			if collider is Area3D:
 				exclude_rids.append((collider as CollisionObject3D).get_rid())
 				cursor = (hit.get("position", end_pos) as Vector3) + cam_fwd * 0.05
 				continue
-			return hit.get("position", end_pos)
-		return end_pos
+			return {"pos": hit.get("position", end_pos), "assisted": false}
+		return {"pos": end_pos, "assisted": false}
 
 	if aim_ray:
 		aim_ray.force_raycast_update()
 		if aim_ray.is_colliding():
-			return aim_ray.get_collision_point()
-	return Vector3.FORWARD * 100.0
+			return {"pos": aim_ray.get_collision_point(), "assisted": false}
+	return {"pos": Vector3.FORWARD * 100.0, "assisted": false}
 
-func _spawn_bullet(word: String) -> void:
+func _find_mobile_aim_assist_target(space_state: PhysicsDirectSpaceState3D, cam_pos: Vector3, cam_fwd: Vector3, exclude_rids: Array[RID]) -> Vector3:
+	var min_dot := cos(deg_to_rad(10.0))
+	var best_dot := min_dot
+	var best_point := Vector3.INF
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(node) or not (node is Hazard):
+			continue
+		var hz := node as Hazard
+		if hz.is_dead:
+			continue
+		var target_pos := hz.global_position + Vector3(0.0, 0.85, 0.0)
+		var to_enemy := target_pos - cam_pos
+		var dist := to_enemy.length()
+		if dist < 0.4 or dist > 32.0:
+			continue
+		var dot := cam_fwd.dot(to_enemy / dist)
+		if dot <= best_dot:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(cam_pos, target_pos)
+		q.collide_with_areas = true
+		q.collide_with_bodies = true
+		q.exclude = exclude_rids
+		var hit := space_state.intersect_ray(q)
+		if hit.is_empty() or hit.get("collider") == hz:
+			best_dot = dot
+			best_point = target_pos
+	return best_point
+
+func _spawn_bullet(word: String, custom_origin: Vector3 = Vector3.INF, custom_dir: Vector3 = Vector3.ZERO) -> void:
 	if not bullet_scene:
 		return
 
@@ -184,11 +240,13 @@ func _spawn_bullet(word: String) -> void:
 	get_tree().current_scene.add_child(bullet)
 	bullet.global_position = spawn_pos
 
-	var target_point := _find_aim_point()
+	var aim_res := _find_aim_point(custom_origin, custom_dir)
+	var target_point: Vector3 = aim_res["pos"]
+	var is_assisted: bool = bool(aim_res["assisted"])
 	var shoot_dir := (target_point - spawn_pos).normalized()
 
-	var spread := stats.hip_spread if stats else 3.0
-	if not is_aiming and spread > 0.0:
+	var spread := stats.hip_spread if stats else 1.8
+	if not is_aiming and not is_assisted and spread > 0.0:
 		var spread_rad := deg_to_rad(spread)
 		shoot_dir = shoot_dir.rotated(Vector3.UP, randf_range(-spread_rad, spread_rad))
 		shoot_dir = shoot_dir.rotated(camera.global_transform.basis.x, randf_range(-spread_rad, spread_rad))

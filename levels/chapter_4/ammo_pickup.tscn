@@ -4,18 +4,21 @@
 [ext_resource type="Resource" path="res://data/items/ammo_pickup_stats.tres" id="2_ammo_stats"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_ammo"]
-radius = 0.4
+radius = 0.45
 
 [node name="AmmoPickup" type="Area3D"]
 script = ExtResource("1_ammo_script")
 stats = ExtResource("2_ammo_stats")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("SphereShape3D_ammo")
 
 [node name="Label3D" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-pixel_size = 0.003
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+pixel_size = 0.0036
 billboard = 2
+modulate = Color(1, 1, 1, 1)
 text = "ПАТРОНЫ"
+font_size = 54
+outline_size = 12

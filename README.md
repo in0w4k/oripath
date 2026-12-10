@@ -55,3 +55,9 @@ Main VFX scripts and shaders:
 - `ui/fps_counter.gd`, `levels/chapter_4/hud.gd`, `ui/mobile_hud.gd`: unscaled real-time FPS counter and live `FX: ON/OFF` toggle for Before/After comparison.
 - `WorldEnvironment` + `assets/world/world_psx.gdshader`: tuned Bloom (`glow_hdr_threshold = 1.15`, Screen blend), Color Adjustments, hospital distance fog, and soft Vignette, with SSAO disabled for 30–60 FPS on mobile.
 - Arena & atmosphere polish: ceiling fluorescent light tubes, dark pillar/wall/door trim, exit door beacon light, subtle ambient drifting dust motes across Arena/Street/Dream, and updated monochrome halftone Snowman/Snowball sprites matching Nurse and Orderly.
+
+## 3D Environment Assets & Credits
+
+Hospital ward props (`assets/models/hospital/*.glb`) used across the 3 Ward Arena layouts (`levels/chapter_4/world_4.tscn`):
+- **PSX Abandoned Hospital Pack by Nickben12** (`Bed_Hospital_01`, `Wheelchair_01`, `Folding_Screen_01`, `IV_Stand_01`, `Oxygen_Tank_01`, `Nightstand_01`, `Bin_Biohazard_01`, `Pill_Bottles_01`, `Clipboard_01`, `Blood_Pool_01`, `Sign_Exit_01`, `Light_Fluorescent_01`, `Door_Ward_01`) — royalty-free license.
+- **PSX Horror Vol. 2 Starter - Hospital Room by Mossbyte** (`Door_Hospital_01`, `Gurney_01`, `Decal_Handprints_01`) — licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

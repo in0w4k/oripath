@@ -10,7 +10,6 @@ uniform float hatch_scale = 110.0;
 uniform float blanket_bulge = 0.0;
 uniform float self_light : hint_range(0.0, 1.0) = 0.04;
 varying vec3 world_position;
-varying float hatch;
 
 float pen_line(float phase) {
 	float wave = sin(phase);
@@ -33,17 +32,17 @@ void fragment() {
 	vec2 p = vec2(world_position.x + world_position.z * 0.37, world_position.y + world_position.z * 0.64);
 	float phase = (p.x + p.y * 0.72) * hatch_scale;
 	phase += sin(p.y * 27.0) * 0.35 + sin(p.x * 13.0) * 0.18;
-	hatch = pen_line(phase);
-	ALBEDO = pigment;
+	float hatch = pen_line(phase);
+	vec3 inked = pigment * (1.0 - hatch * hatch_amount * 0.65);
+	ALBEDO = inked;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	EMISSION = pigment * self_light;
+	EMISSION = inked * self_light;
 }
 
 void light() {
 	float diffuse = max(dot(NORMAL, LIGHT), 0.0);
-	float bands = mix(0.08, 0.5, smoothstep(0.16, 0.21, diffuse));
+	float bands = mix(0.18, 0.55, smoothstep(0.16, 0.21, diffuse));
 	bands = mix(bands, 1.0, smoothstep(0.64, 0.69, diffuse));
-	float strokes = 1.0 - hatch * hatch_amount * (1.0 - smoothstep(0.4, 0.8, diffuse * ATTENUATION));
-	DIFFUSE_LIGHT += ALBEDO * LIGHT_COLOR * ATTENUATION * bands * strokes / PI;
+	DIFFUSE_LIGHT += ALBEDO * LIGHT_COLOR * ATTENUATION * bands / PI;
 }

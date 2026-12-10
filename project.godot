@@ -10,10 +10,13 @@ config_version=5
 
 [application]
 
-config/name="oripath"
+config/name="OriPath"
 run/main_scene="res://levels/dream/world_25d.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/stretch_mode=0
+boot_splash/image="res://assets/store/icon_512.png"
+config/icon="res://assets/store/icon_512.png"
 
 [audio]
 
@@ -23,6 +26,7 @@ buses/default_bus_layout="uid://dlajww5ybqrnt"
 
 AudioManager="*res://core/audio_manager.gd"
 JuiceManager="*res://core/juice_manager.gd"
+LoreScreen="*res://core/lore_screen.gd"
 GameManager="*res://core/game_manager.tscn"
 
 [display]
@@ -144,12 +148,12 @@ reload={
 
 [physics]
 
-3d/physics_engine="Jolt Physics"
 common/max_physics_steps_per_frame=3
+3d/physics_engine="Jolt Physics"
 
 [rendering]
 
-renderer/rendering_method.mobile="gl_compatibility"
 rendering_device/driver.windows="d3d12"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-scaling_3d/scale.mobile=0.55
+scaling_3d/scale.mobile=0.65

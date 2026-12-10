@@ -17,11 +17,13 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx_glitch.wav" id="12_xudq6"]
 [ext_resource type="PackedScene" uid="uid://dnjfopgf2mv2x" path="res://levels/dream/keyhole.tscn" id="14_xudq6"]
 [ext_resource type="PackedScene" uid="uid://bj4xku58jw0ch" path="res://levels/dream/spikes.tscn" id="16_2l45m"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Bed_Hospital_01.glb" id="17_dreambed"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/IV_Stand_01.glb" id="18_dreamiv"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_jfdys"]
 shader = ExtResource("2_3f8gw")
 shader_parameter/enable_monochrome = false
-shader_parameter/saturation = 0.18000000855
+shader_parameter/saturation = 0.08
 shader_parameter/shadow_tint = Color(0.02, 0.03, 0.04, 1)
 shader_parameter/mid_tint = Color(0.4, 0.45, 0.48, 1)
 shader_parameter/highlight_tint = Color(0.92, 0.94, 0.96, 1)
@@ -32,9 +34,9 @@ shader_parameter/gamma = 1.0
 shader_parameter/enable_pixelation = true
 shader_parameter/target_resolution = Vector2(854, 480)
 shader_parameter/enable_dithering = true
-shader_parameter/color_depth = 32.0
-shader_parameter/dither_intensity = 0.12
-shader_parameter/dither_scale = 2.0
+shader_parameter/color_depth = 48.0
+shader_parameter/dither_intensity = 0.055
+shader_parameter/dither_scale = 1.0
 shader_parameter/dither_cutoff = 0.05
 shader_parameter/enable_scanlines = true
 shader_parameter/scanline_count = 480.0
@@ -326,6 +328,12 @@ modulate = Color(0, 0, 0, 1)
 text = "[R] – ↺ ■"
 font_size = 128
 outline_size = 5
+
+[node name="DreamEchoBed" parent="." instance=ExtResource("17_dreambed")]
+transform = Transform3D(0.9659, 0.0872, 0.2432, -0.0752, 0.9958, -0.0523, -0.2473, 0.0322, 0.9684, -14.8, 1.8, -13.5)
+
+[node name="DreamEchoIV" parent="." instance=ExtResource("18_dreamiv")]
+transform = Transform3D(0.95, 0.06, -0.30, -0.05, 0.998, 0.04, 0.30, -0.02, 0.95, -13.1, 1.6, -14.4)
 
 [connection signal="body_entered" from="KillZone" to="KillZone" method="_on_body_entered"]
 [connection signal="body_entered" from="Portal" to="Portal" method="_on_body_entered"]

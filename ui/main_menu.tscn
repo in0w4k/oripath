@@ -110,15 +110,6 @@ border_width_right = 4
 border_width_bottom = 2
 border_color = Color(0, 0, 0, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w25hu"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_td6mg"]
-bg_color = Color(0, 0, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1qr7s"]
-bg_color = Color(0, 0, 0, 1)
-
 [node name="Menu" type="Control" unique_id=1053517170 groups=["menu"]]
 layout_mode = 3
 anchors_preset = 15
@@ -360,52 +351,6 @@ offset_bottom = 160.0
 grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
-
-[node name="Chapter1Button" type="Button" parent="ChaptersContent" unique_id=395496298]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxFlat_w25hu")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_td6mg")
-theme_override_styles/hover = SubResource("StyleBoxFlat_1qr7s")
-text = "ГЛАВА 1"
-
-[node name="Chapter2Button" type="Button" parent="ChaptersContent" unique_id=553685793]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxFlat_w25hu")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_td6mg")
-theme_override_styles/hover = SubResource("StyleBoxFlat_1qr7s")
-text = "ГЛАВА 2"
-
-[node name="Chapter3Button" type="Button" parent="ChaptersContent" unique_id=1677942659]
-visible = false
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxFlat_w25hu")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_td6mg")
-theme_override_styles/hover = SubResource("StyleBoxFlat_1qr7s")
-text = "ГЛАВА 3"
-
-[node name="Chapter4Button" type="Button" parent="ChaptersContent" unique_id=1674336660]
-visible = false
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxFlat_w25hu")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_td6mg")
-theme_override_styles/hover = SubResource("StyleBoxFlat_1qr7s")
-text = "ГЛАВА 4"
 
 [connection signal="pressed" from="SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="MenuButton" to="." method="_on_menu_button_pressed"]

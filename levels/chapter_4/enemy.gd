@@ -10,6 +10,15 @@ var current_waypoint_idx: int = 0
 var facing_dir: Vector3 = Vector3.FORWARD
 var avoid_side: float = 1.0
 var avoid_timer: float = 0.0
+var spawn_grace_timer: float = 2.0
+
+var _ray_query: PhysicsRayQueryParameters3D
+var _exclude_rids: Array[RID] = []
+var _cached_player_rid: RID
+
+const WALL_PUSH_DIRS: Array[Vector3] = [
+	Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT
+]
 
 const DEFAULT_RING_WAYPOINTS: Array[Vector3] = [
 	Vector3(-8.5, 0.0, -3.5),
@@ -24,9 +33,33 @@ const DEFAULT_RING_WAYPOINTS: Array[Vector3] = [
 
 func _ready() -> void:
 	super._ready()
+	_ray_query = PhysicsRayQueryParameters3D.new()
+	_ray_query.collide_with_bodies = true
+	_ray_query.collide_with_areas = false
+	_ray_query.collision_mask = obstacle_mask
 	player = get_tree().get_first_node_in_group("player")
+	_refresh_exclude_rids()
 	avoid_side = 1.0 if randf() > 0.5 else -1.0
 	_ensure_default_waypoints()
+
+func _refresh_exclude_rids() -> void:
+	var p_rid := RID()
+	if is_instance_valid(player) and player is CollisionObject3D:
+		p_rid = (player as CollisionObject3D).get_rid()
+	if not _exclude_rids.is_empty() and p_rid == _cached_player_rid:
+		return
+	_cached_player_rid = p_rid
+	_exclude_rids = [self.get_rid()]
+	if p_rid.is_valid():
+		_exclude_rids.append(p_rid)
+	if _ray_query:
+		_ray_query.exclude = _exclude_rids
+
+func tick_spawn_grace(delta: float) -> bool:
+	if spawn_grace_timer > 0.0:
+		spawn_grace_timer = maxf(0.0, spawn_grace_timer - delta)
+		return true
+	return false
 
 func get_patrol_speed() -> float:
 	return stats.patrol_speed if stats else 2.8
@@ -64,16 +97,17 @@ func has_line_of_sight(target: Node3D, max_dist: float) -> bool:
 		return false
 
 	var space_state := get_world_3d().direct_space_state
-	var exclude_rids: Array[RID] = [self.get_rid()]
-	if target is CollisionObject3D:
-		exclude_rids.append((target as CollisionObject3D).get_rid())
+	_refresh_exclude_rids()
+	_ray_query.from = from_pos
+	_ray_query.to = to_pos
+	_ray_query.collision_mask = obstacle_mask
+	if target != player and target is CollisionObject3D:
+		var custom_exc: Array[RID] = [self.get_rid(), (target as CollisionObject3D).get_rid()]
+		_ray_query.exclude = custom_exc
+	else:
+		_ray_query.exclude = _exclude_rids
 
-	var query := PhysicsRayQueryParameters3D.create(from_pos, to_pos, obstacle_mask)
-	query.collide_with_bodies = true
-	query.collide_with_areas = false
-	query.exclude = exclude_rids
-
-	var hit := space_state.intersect_ray(query)
+	var hit := space_state.intersect_ray(_ray_query)
 	if hit.is_empty():
 		return true
 	return hit.get("collider") == target
@@ -117,15 +151,12 @@ func move_with_wall_avoidance(desired_dir: Vector3, speed_val: float, delta: flo
 	var origin := global_position + Vector3(0.0, 0.9, 0.0)
 	var lookahead := maxf(1.25, speed_val * delta + radius + 0.45)
 
-	var exclude_rids: Array[RID] = [self.get_rid()]
-	if is_instance_valid(player) and player is CollisionObject3D:
-		exclude_rids.append((player as CollisionObject3D).get_rid())
-
-	var direct_query := PhysicsRayQueryParameters3D.create(origin, origin + flat_dir * lookahead, obstacle_mask)
-	direct_query.collide_with_bodies = true
-	direct_query.collide_with_areas = false
-	direct_query.exclude = exclude_rids
-	var direct_hit := space_state.intersect_ray(direct_query)
+	_refresh_exclude_rids()
+	_ray_query.collision_mask = obstacle_mask
+	_ray_query.exclude = _exclude_rids
+	_ray_query.from = origin
+	_ray_query.to = origin + flat_dir * lookahead
+	var direct_hit := space_state.intersect_ray(_ray_query)
 
 	var move_dir := flat_dir
 	if not direct_hit.is_empty():
@@ -156,32 +187,25 @@ func move_with_wall_avoidance(desired_dir: Vector3, speed_val: float, delta: flo
 	var step_probe := maxf(0.75, speed_val * delta + radius)
 	for deg in candidate_angles:
 		var test_dir := move_dir.rotated(Vector3.UP, deg_to_rad(deg))
-		var q := PhysicsRayQueryParameters3D.create(origin, origin + test_dir * step_probe, obstacle_mask)
-		q.collide_with_bodies = true
-		q.collide_with_areas = false
-		q.exclude = exclude_rids
-		if space_state.intersect_ray(q).is_empty():
+		_ray_query.from = origin
+		_ray_query.to = origin + test_dir * step_probe
+		if space_state.intersect_ray(_ray_query).is_empty():
 			global_position += test_dir * speed_val * delta
 			facing_dir = test_dir
 			moved = true
 			break
 
-	_push_away_from_walls(space_state, exclude_rids, radius)
+	_push_away_from_walls(space_state, radius)
 	global_position.x = clampf(global_position.x, -limit, limit)
 	global_position.z = clampf(global_position.z, -limit, limit)
 	return moved
 
-func _push_away_from_walls(space_state: PhysicsDirectSpaceState3D, exclude_rids: Array[RID], radius: float) -> void:
+func _push_away_from_walls(space_state: PhysicsDirectSpaceState3D, radius: float) -> void:
 	var origin := global_position + Vector3(0.0, 0.9, 0.0)
-	var dirs: Array[Vector3] = [
-		Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT
-	]
-	for d in dirs:
-		var q := PhysicsRayQueryParameters3D.create(origin, origin + d * radius, obstacle_mask)
-		q.collide_with_bodies = true
-		q.collide_with_areas = false
-		q.exclude = exclude_rids
-		var hit := space_state.intersect_ray(q)
+	for d in WALL_PUSH_DIRS:
+		_ray_query.from = origin
+		_ray_query.to = origin + d * radius
+		var hit := space_state.intersect_ray(_ray_query)
 		if not hit.is_empty():
 			var hit_pos: Vector3 = hit.get("position", origin + d * radius)
 			var dist := Vector2(hit_pos.x - origin.x, hit_pos.z - origin.z).length()

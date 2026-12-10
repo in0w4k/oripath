@@ -79,7 +79,7 @@ func set_state(new_state: State) -> void:
 			if aim_windup_sound:
 				AudioManager.play_node_varied(aim_windup_sound, 0.94, 1.06)
 			if is_instance_valid(player):
-				aim_target_pos = Vector3(player.global_position.x, player.global_position.y + 0.2, player.global_position.z)
+				aim_target_pos = Vector3(player.global_position.x, player.global_position.y + 0.12, player.global_position.z)
 		State.COOLDOWN:
 			if aim_windup_sound and aim_windup_sound.playing:
 				aim_windup_sound.stop()
@@ -111,7 +111,7 @@ func _physics_process(delta: float) -> void:
 	match current_state:
 		State.PATROL:
 			move_along_waypoints(stats.patrol_speed, delta)
-			if can_see:
+			if not tick_spawn_grace(delta) and can_see:
 				set_state(State.KEEP_DISTANCE)
 
 		State.KEEP_DISTANCE:
@@ -133,7 +133,7 @@ func _physics_process(delta: float) -> void:
 
 		State.AIM:
 			if state_timer < stats.aim_wind_up * stats.aim_track_ratio:
-				aim_target_pos = Vector3(player.global_position.x, player.global_position.y + 0.2, player.global_position.z)
+				aim_target_pos = Vector3(player.global_position.x, player.global_position.y + 0.12, player.global_position.z)
 
 			_draw_aim_beam(global_position + Vector3(0.0, 1.05, 0.0), aim_target_pos)
 

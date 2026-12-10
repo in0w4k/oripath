@@ -14,9 +14,23 @@
 [ext_resource type="PackedScene" uid="uid://dgf2r74splw3e" path="res://ui/main_menu.tscn" id="12_menutscn"]
 [ext_resource type="PackedScene" uid="uid://b7k4m2qax1qwe" path="res://ui/mobile_hud.tscn" id="12_mobhud"]
 [ext_resource type="Shader" uid="uid://dh1a3snitwmla" path="res://assets/world/world_psx.gdshader" id="13_psxshader"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Wheelchair_01.glb" id="14_streetwheel"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_street"]
+sky_top_color = Color(0.02, 0.025, 0.035, 1)
+sky_horizon_color = Color(0.08, 0.09, 0.11, 1)
+ground_bottom_color = Color(0.01, 0.01, 0.015, 1)
+ground_horizon_color = Color(0.05, 0.055, 0.07, 1)
+
+[sub_resource type="Sky" id="Sky_street"]
+sky_material = SubResource("ProceduralSkyMaterial_street")
 
 [sub_resource type="Environment" id="Environment_5fw0f"]
 background_mode = 2
+sky = SubResource("Sky_street")
+ambient_light_source = 2
+ambient_light_color = Color(0.52, 0.56, 0.64, 1)
+ambient_light_energy = 0.58
 tonemap_mode = 2
 glow_enabled = true
 glow_intensity = 0.65
@@ -25,7 +39,8 @@ glow_bloom = 0.14
 glow_blend_mode = 1
 glow_hdr_threshold = 1.15
 fog_enabled = true
-fog_light_color = Color(0.2594196, 0.28312, 0.32103842, 1)
+fog_light_color = Color(0.14, 0.16, 0.19, 1)
+fog_density = 0.011
 volumetric_fog_albedo = Color(0.12, 0.12, 0.14, 1)
 adjustment_enabled = true
 adjustment_contrast = 1.1
@@ -45,9 +60,9 @@ shader_parameter/gamma = 1.0
 shader_parameter/enable_pixelation = true
 shader_parameter/target_resolution = Vector2(1280, 720)
 shader_parameter/enable_dithering = true
-shader_parameter/color_depth = 32.0
-shader_parameter/dither_intensity = 0.12
-shader_parameter/dither_scale = 2.0
+shader_parameter/color_depth = 48.0
+shader_parameter/dither_intensity = 0.055
+shader_parameter/dither_scale = 1.0
 shader_parameter/dither_cutoff = 0.05
 shader_parameter/enable_scanlines = true
 shader_parameter/scanline_count = 720.0
@@ -67,73 +82,37 @@ uv1_scale = Vector3(1, 5, 1)
 next_pass = ExtResource("2_6c7x5")
 albedo_color = Color(0.41981366, 0.41981304, 0.4198128, 1)
 metallic_specular = 0.0
-normal_enabled = true
-heightmap_scale = 0.05
-heightmap_deep_parallax = true
-heightmap_min_layers = 8
-heightmap_max_layers = 32
-uv1_scale = Vector3(3, 3, 3)
-uv1_triplanar = true
+roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rtwtq"]
 next_pass = ExtResource("2_6c7x5")
 albedo_color = Color(0.41960785, 0.41960785, 0.41960785, 1)
 metallic_specular = 0.0
-normal_enabled = true
-heightmap_scale = 0.05
-heightmap_deep_parallax = true
-heightmap_min_layers = 8
-heightmap_max_layers = 32
-uv1_scale = Vector3(3, 3, 3)
-uv1_triplanar = true
+roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wx14w"]
 next_pass = ExtResource("2_6c7x5")
 albedo_color = Color(0.69135684, 0.6913568, 0.69135684, 1)
 metallic_specular = 0.0
-normal_enabled = true
-heightmap_scale = 0.05
-heightmap_deep_parallax = true
-heightmap_min_layers = 8
-heightmap_max_layers = 32
-uv1_scale = Vector3(3, 3, 3)
-uv1_triplanar = true
+roughness = 0.88
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_usgg7"]
 next_pass = ExtResource("2_6c7x5")
 albedo_color = Color(0.8560673, 0.8560673, 0.85606724, 1)
 metallic_specular = 0.0
-normal_enabled = true
-heightmap_scale = 0.05
-heightmap_deep_parallax = true
-heightmap_min_layers = 8
-heightmap_max_layers = 32
-uv1_scale = Vector3(3, 3, 3)
-uv1_triplanar = true
+roughness = 0.88
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6c7x5"]
 next_pass = ExtResource("2_6c7x5")
 albedo_color = Color(0.5489626, 0.5489626, 0.54896253, 1)
 metallic_specular = 0.0
-normal_enabled = true
-heightmap_scale = 0.05
-heightmap_deep_parallax = true
-heightmap_min_layers = 8
-heightmap_max_layers = 32
-uv1_scale = Vector3(3, 3, 3)
-uv1_triplanar = true
+roughness = 0.88
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5fw0f"]
 next_pass = ExtResource("2_6c7x5")
 albedo_color = Color(0.7750634, 0.7750634, 0.7750634, 1)
 metallic_specular = 0.0
-normal_enabled = true
-heightmap_scale = 0.05
-heightmap_deep_parallax = true
-heightmap_min_layers = 8
-heightmap_max_layers = 32
-uv1_scale = Vector3(3, 3, 3)
-uv1_triplanar = true
+roughness = 0.88
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c40tq"]
 resource_local_to_scene = true
@@ -156,31 +135,25 @@ roughness = 0.0
 next_pass = ExtResource("2_6c7x5")
 albedo_color = Color(0.41981366, 0.41981304, 0.4198128, 1)
 metallic_specular = 0.0
-normal_enabled = true
-heightmap_scale = 0.05
-heightmap_deep_parallax = true
-heightmap_min_layers = 8
-heightmap_max_layers = 32
-uv1_scale = Vector3(3, 3, 3)
-uv1_triplanar = true
+roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qqx5l"]
 next_pass = ExtResource("2_6c7x5")
 albedo_color = Color(0.85490197, 0.85490197, 0.85490197, 1)
 metallic_specular = 0.0
-normal_enabled = true
-heightmap_scale = 0.05
-heightmap_deep_parallax = true
-heightmap_min_layers = 8
-heightmap_max_layers = 32
-uv1_scale = Vector3(3, 3, 3)
-uv1_triplanar = true
+roughness = 0.88
 
 [node name="world_3" type="Node3D" unique_id=2114383051]
 script = ExtResource("11_world3gd")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=185306270]
 environment = SubResource("Environment_5fw0f")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.92, -0.22, 0.32, 0.0, 0.82, 0.57, -0.39, -0.52, 0.76, 0, 14, 10)
+light_color = Color(0.84, 0.88, 0.96, 1)
+light_energy = 0.38
+shadow_enabled = false
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1646723914]
 
@@ -1990,8 +1963,11 @@ crane_id = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0.8000001, 5)
 crane_id = 3
 
+[node name="StreetEchoWheelchair" parent="." instance=ExtResource("14_streetwheel")]
+transform = Transform3D(0.92, 0, 0.68, 0, 1.15, 0, -0.68, 0, 0.92, -13.5, 0.2, -6.2)
+
 [node name="WhiteDoor" parent="." unique_id=471998604 instance=ExtResource("10_1ojam")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 30.99, 1.8424561, -5)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 30.92, 1.7, -5)
 visible = false
 
 [editable path="Street/LampStreet5"]

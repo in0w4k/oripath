@@ -23,7 +23,10 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	var is_sprint: bool = Input.is_action_pressed("run") or Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_CTRL)
+	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var use_touch := GameManager.should_show_touch_controls() if GameManager else OS.has_feature("mobile")
+	var stick_sprint: bool = use_touch and input_dir.length() > 0.72
+	var is_sprint: bool = stick_sprint or Input.is_action_pressed("run") or Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_CTRL)
 	var current_speed: float = RUN_SPEED if is_sprint else WALK_SPEED
 
 	if not can_move:
@@ -38,11 +41,10 @@ func _physics_process(delta: float) -> void:
 		if AudioManager:
 			AudioManager.play_jump()
 		if JuiceManager:
-			JuiceManager.spawn_landing_dust(global_position + Vector3(0.0, -0.92, 0.0))
+			JuiceManager.spawn_landing_dust(global_position + Vector3(0.0, -0.65, 0.0))
 	elif not is_on_floor() and Input.is_action_just_released("ui_accept") and velocity.y > 3.2:
 		velocity.y *= 0.65
 
-	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction.length() > 0.01:
 		velocity.x = direction.x * current_speed
@@ -61,7 +63,7 @@ func _physics_process(delta: float) -> void:
 		if AudioManager:
 			AudioManager.play_land()
 		if JuiceManager:
-			JuiceManager.spawn_landing_dust(global_position + Vector3(0.0, -0.92, 0.0))
+			JuiceManager.spawn_landing_dust(global_position + Vector3(0.0, -0.65, 0.0))
 	_was_on_floor = now_on_floor
 
 	update_animation(is_sprint, delta)

@@ -16,10 +16,72 @@ func _ready() -> void:
 		target_scene = load("res://levels/chapter_4/world_4.tscn")
 	if not mobile_hud:
 		mobile_hud = find_child("MobileHUD", true, false)
+	if white_door and not white_door.player_entered_door.is_connected(on_door_entered):
+		white_door.player_entered_door.connect(on_door_entered)
+	if AudioManager:
+		AudioManager.set_paused_snapshot(false)
+		AudioManager.play_level_music(1.0)
 	if JuiceManager:
 		JuiceManager.apply_post_process_to_scene(self)
 		JuiceManager.spawn_ambient_atmosphere(self, Vector3(2.0, 2.8, 0.0), Vector3(24.0, 2.6, 6.5), 24)
+	_optimize_street_scene()
 	_update_hud()
+
+func _optimize_street_scene() -> void:
+	var street_root := get_node_or_null("Street")
+	if not street_root:
+		return
+
+	# Batch all 331 identical building Window Sprite3D nodes into ONE single MultiMeshInstance3D!
+	var buildings := street_root.get_node_or_null("Buildings")
+	if buildings:
+		var window_sprites: Array[Sprite3D] = []
+		for sp in buildings.find_children("*", "Sprite3D", true, false):
+			var s3 := sp as Sprite3D
+			if s3 and s3.texture and "window" in s3.texture.resource_path.to_lower():
+				window_sprites.append(s3)
+		if window_sprites.size() > 8:
+			var first_sp := window_sprites[0]
+			var tex := first_sp.texture
+			var tex_size := tex.get_size() * first_sp.pixel_size
+			var quad := QuadMesh.new()
+			quad.size = tex_size
+			var mat := StandardMaterial3D.new()
+			mat.albedo_texture = tex
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			mat.alpha_scissor_threshold = 0.45
+			mat.vertex_color_use_as_albedo = true
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			quad.material = mat
+
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = quad
+			mm.instance_count = window_sprites.size()
+			for i in range(window_sprites.size()):
+				var sp := window_sprites[i]
+				mm.set_instance_transform(i, sp.global_transform)
+				mm.set_instance_color(i, sp.modulate)
+				sp.queue_free()
+
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "BatchedWindows"
+			mmi.multimesh = mm
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			street_root.add_child(mmi)
+
+	# On mobile, disable double-pass outline shaders and keep streetlights lean
+	if OS.has_feature("mobile"):
+		for csg in street_root.find_children("*", "CSGPrimitive3D", true, false):
+			var c := csg as CSGPrimitive3D
+			if c and c.material is BaseMaterial3D:
+				(c.material as BaseMaterial3D).next_pass = null
+		for lamp in street_root.find_children("*", "SpotLight3D", true, false):
+			var sl := lamp as SpotLight3D
+			sl.shadow_enabled = false
+			sl.spot_range = minf(sl.spot_range, 10.0)
 
 func _process(_delta: float) -> void:
 	if player and player.global_position.y < -4.0:
@@ -28,6 +90,11 @@ func _process(_delta: float) -> void:
 func collect_crane(_crane_id: int) -> void:
 	collected_cranes += 1
 	_update_hud()
+	if mobile_hud:
+		if collected_cranes >= total_cranes:
+			mobile_hud.show_notification_text("Все журавлики собраны! Белая Дверь открыта.")
+		else:
+			mobile_hud.show_notification_text("Бумажный журавлик (%d / %d)" % [collected_cranes, total_cranes])
 	
 	if collected_cranes >= total_cranes:
 		trigger_door_cutscene()
@@ -148,26 +215,22 @@ func trigger_scene_transition():
 	if AudioManager:
 		AudioManager.play_glitch()
 
-	var post_process = get_tree().root.find_child("ColorRect", true, false)
-	if post_process and post_process.material:
-		var mat = post_process.material as ShaderMaterial
-		mat.set_shader_parameter("enable_monochrome", true)
-		mat.set_shader_parameter("saturation", 0.0) 
-		mat.set_shader_parameter("target_resolution", Vector2(80, 45))
-		mat.set_shader_parameter("dither_intensity", 0.6)
+	if JuiceManager:
+		JuiceManager.set_transition_glitch(true)
 
 	await get_tree().create_timer(0.6, true, false, true).timeout
 
-	reset_shader()	
-	GameManager.load_chapter(target_scene)
+	reset_shader()
+	# Variant 2 story flow: Street hallucination (Chapter III) -> Isolation Wing (Chapter IV / Level 2)
+	if GameManager and GameManager.has_method("load_story_chapter"):
+		if GameManager.save_data and not GameManager.save_data.is_level_unlocked(2):
+			GameManager.save_data.unlocked_levels.append(2)
+			GameManager.save_data.unlocked_levels.sort()
+			GameManager.save_progress()
+		GameManager.load_story_chapter("ward_2", true)
+	else:
+		GameManager.load_chapter(target_scene)
 
 func reset_shader() -> void:
-	var post_process = get_tree().root.find_child("ColorRect", true, false)
-	if post_process and post_process.material:
-		var mat = post_process.material as ShaderMaterial
-		mat.set_shader_parameter("enable_monochrome", false)
-		mat.set_shader_parameter("saturation", 0.18)
-		mat.set_shader_parameter("invert_colors", false)
-		mat.set_shader_parameter("target_resolution", Vector2(854, 480))
-		mat.set_shader_parameter("dither_intensity", 0.12)
-		mat.set_shader_parameter("enable_vignette", JuiceManager.fx_enabled if JuiceManager else true)
+	if JuiceManager:
+		JuiceManager.set_transition_glitch(false)

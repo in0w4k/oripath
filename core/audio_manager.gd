@@ -30,7 +30,7 @@ const SFX_LAND: Array[AudioStream] = [
 	preload("res://assets/audio/sfx_land.wav")
 ]
 const SFX_RELOAD: Array[AudioStream] = [
-	preload("res://assets/audio/sfx_reload.wav")
+	preload("res://assets/chapter_4/reload.wav")
 ]
 const SFX_HIT: Array[AudioStream] = [
 	preload("res://assets/audio/sfx_hit_1.wav"),

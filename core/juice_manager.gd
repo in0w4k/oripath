@@ -2,10 +2,13 @@ extends Node
 
 signal fx_toggled(enabled: bool)
 signal camera_shake_requested(strength: float, duration: float)
+signal enemy_hit_feedback(is_kill: bool)
 
 const BASE_ENEMY_MATERIAL: ShaderMaterial = preload("res://assets/shaders/enemy_hit_dissolve_mat.tres")
+const MOBILE_VIGNETTE_SHADER: Shader = preload("res://assets/world/world_mobile_vignette.gdshader")
 
 var fx_enabled: bool = true
+var _mobile_post_mat: ShaderMaterial
 
 var _hit_stop_active: bool = false
 var _saved_time_scale: float = 1.0
@@ -33,7 +36,19 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Engine.max_fps = 60
 	if OS.has_feature("mobile"):
-		get_viewport().scaling_3d_scale = 0.55
+		# gl_compatibility ignores scaling_3d_scale; render the viewport at 540p (4x fewer pixels
+		# than 2400x1080) with content_scale_factor=0.5 so 1920x1080 UI layout stays identical!
+		var win := get_window()
+		if win:
+			win.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+			win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+			win.content_scale_size = Vector2i(960, 540)
+			win.content_scale_factor = 0.5
+		_mobile_post_mat = ShaderMaterial.new()
+		_mobile_post_mat.shader = MOBILE_VIGNETTE_SHADER
+		_mobile_post_mat.set_shader_parameter("enable_vignette", fx_enabled)
+		_mobile_post_mat.set_shader_parameter("enable_scanlines", false)
+		_mobile_post_mat.set_shader_parameter("enable_dithering", fx_enabled)
 	_build_shared_particle_resources()
 	get_tree().node_added.connect(_on_node_added)
 	apply_post_process_to_scene.call_deferred(get_tree().current_scene)
@@ -51,6 +66,8 @@ func _on_node_added(node: Node) -> void:
 		_apply_to_world_environment(node as WorldEnvironment)
 	elif node is ColorRect and node.name == "ColorRect":
 		_apply_to_post_rect(node as ColorRect)
+	elif OS.has_feature("mobile") and node is Light3D:
+		(node as Light3D).shadow_enabled = false
 
 func _build_shared_particle_resources() -> void:
 	_additive_mat = StandardMaterial3D.new()
@@ -132,12 +149,17 @@ func apply_post_process_to_scene(scene_root: Node) -> void:
 		_apply_to_world_environment(node as WorldEnvironment)
 	for rect in scene_root.find_children("ColorRect", "ColorRect", true, false):
 		_apply_to_post_rect(rect as ColorRect)
+	if OS.has_feature("mobile"):
+		for light in scene_root.find_children("*", "Light3D", true, false):
+			(light as Light3D).shadow_enabled = false
 	for amb in scene_root.find_children("AmbientAtmosphereFX", "CPUParticles3D", true, false):
 		var p := amb as CPUParticles3D
 		p.visible = fx_enabled
 		p.emitting = fx_enabled
 
 func spawn_ambient_atmosphere(scene_root: Node, center: Vector3, extents: Vector3, count: int = 24) -> void:
+	if OS.has_feature("mobile"):
+		return
 	if not is_instance_valid(scene_root):
 		return
 	if scene_root.get_node_or_null("AmbientAtmosphereFX"):
@@ -171,17 +193,60 @@ func _apply_to_world_environment(world_env: WorldEnvironment) -> void:
 	if not is_instance_valid(world_env) or not world_env.environment:
 		return
 	var env := world_env.environment
-	env.glow_enabled = fx_enabled
-	env.adjustment_enabled = fx_enabled
 	if OS.has_feature("mobile"):
-		env.glow_hdr_threshold = 0.85
+		# CRITICAL for Adreno 610 GLES3:
+		# Any non-Linear tonemapper, glow, or color adjustment forces a 64-bit RGBA16F offscreen FBO + blit.
+		# Linear + glow/adjustment OFF uses the direct 32-bit RGBA8 hardware tile path (2-3x faster!).
+		env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		env.glow_enabled = false
+		env.adjustment_enabled = false
+	else:
+		env.glow_enabled = fx_enabled
+		env.adjustment_enabled = fx_enabled
 
 func _apply_to_post_rect(rect: ColorRect) -> void:
 	if not is_instance_valid(rect):
 		return
+	if OS.has_feature("mobile"):
+		if rect.material is ShaderMaterial and _mobile_post_mat:
+			rect.material = _mobile_post_mat
+			_mobile_post_mat.set_shader_parameter("enable_vignette", fx_enabled)
+			_mobile_post_mat.set_shader_parameter("enable_scanlines", false)
+			_mobile_post_mat.set_shader_parameter("enable_dithering", fx_enabled)
+			rect.visible = fx_enabled
+		return
 	if rect.material is ShaderMaterial:
 		var mat := rect.material as ShaderMaterial
 		mat.set_shader_parameter("enable_vignette", fx_enabled)
+
+func set_transition_glitch(active: bool) -> void:
+	var scene := get_tree().current_scene
+	if not is_instance_valid(scene):
+		return
+	var rect := scene.find_child("ColorRect", true, false) as ColorRect
+	if not rect or not (rect.material is ShaderMaterial):
+		return
+	var mat := rect.material as ShaderMaterial
+	if OS.has_feature("mobile"):
+		rect.visible = active or fx_enabled
+		mat.set_shader_parameter("glitch_flash", 1.0 if active else 0.0)
+	else:
+		if active:
+			mat.set_shader_parameter("enable_monochrome", true)
+			mat.set_shader_parameter("saturation", 0.0)
+			mat.set_shader_parameter("target_resolution", Vector2(80, 45))
+			mat.set_shader_parameter("dither_intensity", 0.6)
+		else:
+			mat.set_shader_parameter("enable_monochrome", false)
+			mat.set_shader_parameter("saturation", 0.08)
+			mat.set_shader_parameter("invert_colors", false)
+			mat.set_shader_parameter("target_resolution", Vector2(1280, 720))
+			mat.set_shader_parameter("dither_intensity", 0.055)
+			mat.set_shader_parameter("dither_scale", 1.0)
+			mat.set_shader_parameter("enable_vignette", fx_enabled)
+
+func notify_enemy_hit(is_kill: bool = false) -> void:
+	enemy_hit_feedback.emit(is_kill)
 
 func reset_time_scale() -> void:
 	_hit_stop_token += 1

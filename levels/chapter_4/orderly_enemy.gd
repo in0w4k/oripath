@@ -108,7 +108,7 @@ func _physics_process(delta: float) -> void:
 	match current_state:
 		State.PATROL:
 			move_along_waypoints(stats.patrol_speed, delta)
-			if is_visible_or_close_to_player(stats.sight_range):
+			if not tick_spawn_grace(delta) and is_visible_or_close_to_player(stats.sight_range):
 				set_state(State.CHASE)
 
 		State.CHASE:
@@ -167,16 +167,13 @@ func _step_dash(delta: float) -> bool:
 	var step_dist := stats.dash_speed * delta
 	var limit := get_arena_limit()
 
-	var exclude_rids: Array[RID] = [self.get_rid()]
-	if is_instance_valid(player) and player is CollisionObject3D:
-		exclude_rids.append((player as CollisionObject3D).get_rid())
+	_refresh_exclude_rids()
+	_ray_query.collision_mask = obstacle_mask
+	_ray_query.exclude = _exclude_rids
+	_ray_query.from = origin
+	_ray_query.to = origin + dash_dir * (step_dist + 0.55)
 
-	var query := PhysicsRayQueryParameters3D.create(origin, origin + dash_dir * (step_dist + 0.55), obstacle_mask)
-	query.collide_with_bodies = true
-	query.collide_with_areas = false
-	query.exclude = exclude_rids
-
-	var hit := space_state.intersect_ray(query)
+	var hit := space_state.intersect_ray(_ray_query)
 	if not hit.is_empty():
 		return true
 

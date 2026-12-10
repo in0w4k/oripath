@@ -1,16 +1,34 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=67 format=3]
 
 [ext_resource type="Script" path="res://levels/chapter_4/world_4.gd" id="1_world_script"]
 [ext_resource type="Material" path="res://assets/floor.tres" id="2_floor_mat"]
-[ext_resource type="Material" path="res://assets/world/wall_material.tres" id="3_wall_mat"]
+[ext_resource type="Material" path="res://assets/world/arena_wall_material.tres" id="3_wall_mat"]
 [ext_resource type="PackedScene" path="res://objects/white_door.tscn" id="4_white_door"]
 [ext_resource type="PackedScene" path="res://levels/chapter_4/player_4.tscn" id="5_player_scene"]
 [ext_resource type="Script" path="res://levels/chapter_4/spawner.gd" id="6_spawner_script"]
 [ext_resource type="Resource" path="res://data/levels/level_01.tres" id="7_default_level"]
+[ext_resource type="Material" path="res://assets/world/arena_trim_material.tres" id="8_trim_mat"]
+[ext_resource type="Material" path="res://assets/world/arena_lamp_material.tres" id="9_lamp_mat"]
+[ext_resource type="Material" path="res://assets/world/arena_pillar_material.tres" id="10_pillar_mat"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Bed_Hospital_01.glb" id="11_bed"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Wheelchair_01.glb" id="12_wheelchair"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Folding_Screen_01.glb" id="13_screen"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/IV_Stand_01.glb" id="14_iv"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Oxygen_Tank_01.glb" id="15_oxygen"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Nightstand_01.glb" id="16_nightstand"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Bin_Biohazard_01.glb" id="17_bin"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Pill_Bottles_01.glb" id="18_pills"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Clipboard_01.glb" id="19_clipboard"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Blood_Pool_01.glb" id="20_blood"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Sign_Exit_01.glb" id="21_sign_exit"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Light_Fluorescent_01.glb" id="22_light_fluor"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Door_Ward_01.glb" id="23_door_ward"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Gurney_01.glb" id="24_gurney"]
+[ext_resource type="PackedScene" path="res://assets/models/hospital/Decal_Handprints_01.glb" id="25_handprints"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_w4"]
-sky_horizon_color = Color(0.18, 0.2, 0.23, 1)
-ground_horizon_color = Color(0.12, 0.13, 0.15, 1)
+sky_horizon_color = Color(0.14, 0.16, 0.19, 1)
+ground_horizon_color = Color(0.1, 0.11, 0.13, 1)
 
 [sub_resource type="Sky" id="Sky_w4"]
 sky_material = SubResource("ProceduralSkyMaterial_w4")
@@ -19,37 +37,166 @@ sky_material = SubResource("ProceduralSkyMaterial_w4")
 background_mode = 2
 sky = SubResource("Sky_w4")
 ambient_light_source = 2
-ambient_light_color = Color(0.32, 0.35, 0.4, 1)
-ambient_light_energy = 0.35
+ambient_light_color = Color(0.44, 0.47, 0.52, 1)
+ambient_light_energy = 0.5
 tonemap_mode = 2
 glow_enabled = true
 glow_intensity = 0.65
 glow_strength = 0.9
 glow_bloom = 0.14
 glow_blend_mode = 1
-glow_hdr_threshold = 1.15
-glow_hdr_scale = 1.6
+glow_hdr_threshold = 1.1
+glow_hdr_scale = 1.5
 fog_enabled = true
-fog_light_color = Color(0.07, 0.08, 0.1, 1)
-fog_density = 0.022
+fog_light_color = Color(0.06, 0.07, 0.09, 1)
+fog_density = 0.017
 adjustment_enabled = true
 adjustment_brightness = 1.02
 adjustment_contrast = 1.12
-adjustment_saturation = 1.12
+adjustment_saturation = 1.1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lamp_tube"]
-shading_mode = 0
-albedo_color = Color(0.95, 0.98, 1, 1)
-emission_enabled = true
-emission = Color(0.92, 0.96, 1, 1)
-emission_energy_multiplier = 2.4
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = ExtResource("2_floor_mat")
+size = Vector3(34, 0.5, 34)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark_trim"]
-albedo_color = Color(0.07, 0.075, 0.085, 1)
-roughness = 0.85
+[sub_resource type="BoxShape3D" id="BoxShape3D_slab"]
+size = Vector3(34, 0.5, 34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ceiling"]
+material = ExtResource("8_trim_mat")
+size = Vector3(34, 0.5, 34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w1_ns"]
+material = ExtResource("3_wall_mat")
+size = Vector3(28.5, 4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w1_ns"]
+size = Vector3(28.5, 4, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w1_ew"]
+material = ExtResource("3_wall_mat")
+size = Vector3(0.5, 4, 26.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w1_ew"]
+size = Vector3(0.5, 4, 26.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+material = ExtResource("10_pillar_mat")
+size = Vector3(2.1, 4, 2.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pillar"]
+size = Vector3(2.1, 4, 2.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_beam_ew"]
+material = ExtResource("8_trim_mat")
+size = Vector3(28.0, 0.46, 0.54)
+
+[sub_resource type="BoxMesh" id="BoxMesh_beam_ns"]
+material = ExtResource("8_trim_mat")
+size = Vector3(0.54, 0.46, 26.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w2_ns"]
+material = ExtResource("3_wall_mat")
+size = Vector3(28.5, 4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w2_ns"]
+size = Vector3(28.5, 4, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w2_ew"]
+material = ExtResource("3_wall_mat")
+size = Vector3(0.5, 4, 30.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w2_ew"]
+size = Vector3(0.5, 4, 30.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cwall_end"]
+material = ExtResource("10_pillar_mat")
+size = Vector3(0.5, 4.0, 5.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cwall_end"]
+size = Vector3(0.5, 4.0, 5.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cwall_mid"]
+material = ExtResource("10_pillar_mat")
+size = Vector3(0.5, 4.0, 13.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cwall_mid"]
+size = Vector3(0.5, 4.0, 13.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cwall_header"]
+material = ExtResource("10_pillar_mat")
+size = Vector3(0.54, 1.0, 2.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cross_seg"]
+material = ExtResource("10_pillar_mat")
+size = Vector3(3.5, 4.0, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cross_seg"]
+size = Vector3(3.5, 4.0, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cross_header"]
+material = ExtResource("10_pillar_mat")
+size = Vector3(2.9, 1.0, 0.54)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w3_cardinal"]
+material = ExtResource("3_wall_mat")
+size = Vector3(12.6, 4.0, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w3_cardinal"]
+size = Vector3(12.6, 4.0, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w3_chamfer"]
+material = ExtResource("3_wall_mat")
+size = Vector3(10.6, 4.0, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w3_chamfer"]
+size = Vector3(10.6, 4.0, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_op_cover"]
+material = ExtResource("10_pillar_mat")
+size = Vector3(2.8, 2.35, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_op_cover"]
+size = Vector3(2.8, 2.35, 0.45)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_op_rod"]
+material = ExtResource("8_trim_mat")
+top_radius = 0.08
+bottom_radius = 0.08
+height = 1.15
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_op_hood"]
+material = ExtResource("8_trim_mat")
+top_radius = 0.65
+bottom_radius = 1.05
+height = 0.24
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_op_glow"]
+material = ExtResource("9_lamp_mat")
+top_radius = 0.85
+bottom_radius = 0.85
+height = 0.06
+radial_segments = 12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bed"]
+size = Vector3(1.12, 1.1, 2.48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gurney"]
+size = Vector3(0.76, 1.05, 2.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wheelchair"]
+size = Vector3(0.78, 1.05, 1.02)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_screen"]
+size = Vector3(1.92, 1.9, 0.38)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nightstand"]
+size = Vector3(0.58, 0.85, 0.52)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_exit"]
-size = Vector3(2.2, 3.0, 2.2)
+size = Vector3(2.4, 3.0, 2.2)
 
 [node name="World4" type="Node3D"]
 script = ExtResource("1_world_script")
@@ -60,225 +207,858 @@ environment = SubResource("Environment_w4")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
-light_color = Color(0.85, 0.9, 0.98, 1)
+light_color = Color(0.86, 0.91, 0.98, 1)
 light_energy = 0.45
 shadow_enabled = false
 
 [node name="Room" type="Node3D" parent="."]
 
-[node name="Floor" type="CSGBox3D" parent="Room"]
+[node name="Floor" type="StaticBody3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
-use_collision = true
-size = Vector3(30, 0.5, 30)
-material = ExtResource("2_floor_mat")
 
-[node name="Ceiling" type="CSGBox3D" parent="Room"]
+[node name="Mesh" type="MeshInstance3D" parent="Room/Floor"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/Floor"]
+shape = SubResource("BoxShape3D_slab")
+
+[node name="Ceiling" type="StaticBody3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, 0)
-use_collision = true
-size = Vector3(30, 0.5, 30)
-material = ExtResource("3_wall_mat")
 
-[node name="WallNorth" type="CSGBox3D" parent="Room"]
+[node name="Mesh" type="MeshInstance3D" parent="Room/Ceiling"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ceiling")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/Ceiling"]
+shape = SubResource("BoxShape3D_slab")
+
+[node name="WardLayouts" type="Node3D" parent="Room"]
+
+[node name="LayoutWard1" type="Node3D" parent="Room/WardLayouts"]
+
+[node name="Walls" type="Node3D" parent="Room/WardLayouts/LayoutWard1"]
+
+[node name="WallNorth" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -13)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Walls/WallNorth"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w1_ns")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Walls/WallNorth"]
+shape = SubResource("BoxShape3D_w1_ns")
+
+[node name="WallSouth" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 13)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Walls/WallSouth"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w1_ns")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Walls/WallSouth"]
+shape = SubResource("BoxShape3D_w1_ns")
+
+[node name="WallEast" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Walls/WallEast"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w1_ew")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Walls/WallEast"]
+shape = SubResource("BoxShape3D_w1_ew")
+
+[node name="WallWest" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Walls/WallWest"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w1_ew")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Walls/WallWest"]
+shape = SubResource("BoxShape3D_w1_ew")
+
+[node name="Pillars" type="Node3D" parent="Room/WardLayouts/LayoutWard1"]
+
+[node name="PillarNW" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2, -4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Pillars/PillarNW"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Pillars/PillarNW"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="PillarNE" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2, -4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Pillars/PillarNE"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Pillars/PillarNE"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="PillarSW" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2, 4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Pillars/PillarSW"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Pillars/PillarSW"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="PillarSE" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2, 4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Pillars/PillarSE"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Pillars/PillarSE"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="Beams" type="Node3D" parent="Room/WardLayouts/LayoutWard1"]
+
+[node name="BeamN" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.77, -4.8)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_beam_ew")
+
+[node name="BeamS" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.77, 4.8)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_beam_ew")
+
+[node name="BeamW" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 3.77, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_beam_ns")
+
+[node name="BeamE" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard1/Beams"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3.77, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_beam_ns")
+
+[node name="Lights" type="Node3D" parent="Room/WardLayouts/LayoutWard1"]
+
+[node name="Fluor1" parent="Room/WardLayouts/LayoutWard1/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -8.8, 4, -8.2)
+
+[node name="Fluor2" parent="Room/WardLayouts/LayoutWard1/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 8.8, 4, -8.2)
+
+[node name="FlickerLamp" parent="Room/WardLayouts/LayoutWard1/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, -8.8, 4, 8.2)
+
+[node name="Fluor4" parent="Room/WardLayouts/LayoutWard1/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.65, 8.8, 4, 8.2)
+
+[node name="FluorCenter" parent="Room/WardLayouts/LayoutWard1/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 4, 0)
+
+[node name="ExitSign" parent="Room/WardLayouts/LayoutWard1/Lights" instance=ExtResource("21_sign_exit")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 3.32, -12.68)
+
+[node name="Props" type="Node3D" parent="Room/WardLayouts/LayoutWard1"]
+
+[node name="BedW1" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("11_bed")]
+transform = Transform3D(0, 0, 1.15, 0, 1.15, 0, -1.15, 0, 0, -12.35, 0, -4.8)
+
+[node name="BedW1Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Props"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.35, 0.55, -4.8)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Props/BedW1Col"]
+shape = SubResource("BoxShape3D_bed")
+
+[node name="NightstandW1" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("16_nightstand")]
+transform = Transform3D(0, 0, 1.15, 0, 1.15, 0, -1.15, 0, 0, -13.25, 0, -3.35)
+
+[node name="NightstandW1Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Props"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.25, 0.42, -3.35)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Props/NightstandW1Col"]
+shape = SubResource("BoxShape3D_nightstand")
+
+[node name="IVStandW1" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("14_iv")]
+transform = Transform3D(1.0625, 0, 0.2847, 0, 1.1, 0, -0.2847, 0, 1.0625, -12.85, 0, -6.15)
+
+[node name="ScreenW1" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("13_screen")]
+transform = Transform3D(0.1531, 0, 1.0893, 0, 1.1, 0, -1.0893, 0, 0.1531, -12.55, 0, -1.9)
+
+[node name="ScreenW1Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Props"]
+transform = Transform3D(0.1392, 0, 0.9903, 0, 1, 0, -0.9903, 0, 0.1392, -12.55, 0.95, -1.9)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Props/ScreenW1Col"]
+shape = SubResource("BoxShape3D_screen")
+
+[node name="BedW2" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("11_bed")]
+transform = Transform3D(0, 0, 1.15, 0, 1.15, 0, -1.15, 0, 0, -12.35, 0, 4.8)
+
+[node name="BedW2Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Props"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.35, 0.55, 4.8)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Props/BedW2Col"]
+shape = SubResource("BoxShape3D_bed")
+
+[node name="OxygenW2" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("15_oxygen")]
+transform = Transform3D(0.881, 0, 0.7392, 0, 1.15, 0, -0.7392, 0, 0.881, -13.15, 0, 6.15)
+
+[node name="BedE1" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("11_bed")]
+transform = Transform3D(0, 0, -1.15, 0, 1.15, 0, 1.15, 0, 0, 12.35, 0, -4.8)
+
+[node name="BedE1Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Props"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.35, 0.55, -4.8)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Props/BedE1Col"]
+shape = SubResource("BoxShape3D_bed")
+
+[node name="NightstandE1" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("16_nightstand")]
+transform = Transform3D(0, 0, -1.15, 0, 1.15, 0, 1.15, 0, 0, 13.25, 0, -3.35)
+
+[node name="NightstandE1Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Props"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.25, 0.42, -3.35)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Props/NightstandE1Col"]
+shape = SubResource("BoxShape3D_nightstand")
+
+[node name="ScreenE1" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("13_screen")]
+transform = Transform3D(0.191, 0, -1.0833, 0, 1.1, 0, 1.0833, 0, 0.191, 12.55, 0, -1.9)
+
+[node name="ScreenE1Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Props"]
+transform = Transform3D(0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, 0.1736, 12.55, 0.95, -1.9)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Props/ScreenE1Col"]
+shape = SubResource("BoxShape3D_screen")
+
+[node name="BedE2" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("11_bed")]
+transform = Transform3D(0, 0, -1.15, 0, 1.15, 0, 1.15, 0, 0, 12.35, 0, 4.8)
+
+[node name="BedE2Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Props"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.35, 0.55, 4.8)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Props/BedE2Col"]
+shape = SubResource("BoxShape3D_bed")
+
+[node name="IVStandE2" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("14_iv")]
+transform = Transform3D(0.9969, 0, -0.4649, 0, 1.1, 0, 0.4649, 0, 0.9969, 12.85, 0, 6.15)
+
+[node name="WheelchairSW" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("12_wheelchair")]
+transform = Transform3D(0.9498, 0, 0.5935, 0, 1.12, 0, -0.5935, 0, 0.9498, -5.5, 0, 6.65)
+
+[node name="WheelchairSWCol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard1/Props"]
+transform = Transform3D(0.848, 0, 0.5299, 0, 1, 0, -0.5299, 0, 0.848, -5.5, 0.52, 6.65)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard1/Props/WheelchairSWCol"]
+shape = SubResource("BoxShape3D_wheelchair")
+
+[node name="BinNW" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("17_bin")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -4.15, 0, -12.25)
+
+[node name="SideDoorSW" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("23_door_ward")]
+transform = Transform3D(-1.15, 0, 0, 0, 1.15, 0, 0, 0, -1.15, -4.5, 0, 12.64)
+
+[node name="SideDoorSE" parent="Room/WardLayouts/LayoutWard1/Props" instance=ExtResource("23_door_ward")]
+transform = Transform3D(-1.15, 0, 0, 0, 1.15, 0, 0, 0, -1.15, 4.5, 0, 12.64)
+
+[node name="LayoutWard2" type="Node3D" parent="Room/WardLayouts"]
+
+[node name="Walls" type="Node3D" parent="Room/WardLayouts/LayoutWard2"]
+
+[node name="WallNorth" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -15)
-use_collision = true
-size = Vector3(30, 4, 0.5)
-material = ExtResource("3_wall_mat")
 
-[node name="WallSouth" type="CSGBox3D" parent="Room"]
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Walls/WallNorth"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w2_ns")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Walls/WallNorth"]
+shape = SubResource("BoxShape3D_w2_ns")
+
+[node name="WallSouth" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 15)
-use_collision = true
-size = Vector3(30, 4, 0.5)
-material = ExtResource("3_wall_mat")
 
-[node name="WallEast" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2, 0)
-use_collision = true
-size = Vector3(0.5, 4, 30)
-material = ExtResource("3_wall_mat")
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Walls/WallSouth"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w2_ns")
 
-[node name="WallWest" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2, 0)
-use_collision = true
-size = Vector3(0.5, 4, 30)
-material = ExtResource("3_wall_mat")
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Walls/WallSouth"]
+shape = SubResource("BoxShape3D_w2_ns")
 
-[node name="PillarNW" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2, -5.5)
-use_collision = true
-size = Vector3(2.2, 4, 2.2)
-material = ExtResource("3_wall_mat")
+[node name="WallEast" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2, 0)
 
-[node name="PillarNE" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2, -5.5)
-use_collision = true
-size = Vector3(2.2, 4, 2.2)
-material = ExtResource("3_wall_mat")
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Walls/WallEast"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w2_ew")
 
-[node name="PillarSW" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 2, 5.5)
-use_collision = true
-size = Vector3(2.2, 4, 2.2)
-material = ExtResource("3_wall_mat")
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Walls/WallEast"]
+shape = SubResource("BoxShape3D_w2_ew")
 
-[node name="PillarSE" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2, 5.5)
-use_collision = true
-size = Vector3(2.2, 4, 2.2)
-material = ExtResource("3_wall_mat")
+[node name="WallWest" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2, 0)
 
-[node name="WardDetails" type="Node3D" parent="Room"]
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Walls/WallWest"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w2_ew")
 
-[node name="PillarNWBase" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.14, -5.5)
-size = Vector3(2.38, 0.28, 2.38)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Walls/WallWest"]
+shape = SubResource("BoxShape3D_w2_ew")
 
-[node name="PillarNWCap" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 3.86, -5.5)
-size = Vector3(2.38, 0.28, 2.38)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="Corridor" type="Node3D" parent="Room/WardLayouts/LayoutWard2"]
 
-[node name="PillarNEBase" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.14, -5.5)
-size = Vector3(2.38, 0.28, 2.38)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="CorrWallWN" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 2, -12.3)
 
-[node name="PillarNECap" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3.86, -5.5)
-size = Vector3(2.38, 0.28, 2.38)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallWN"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cwall_end")
 
-[node name="PillarSWBase" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.14, 5.5)
-size = Vector3(2.38, 0.28, 2.38)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallWN"]
+shape = SubResource("BoxShape3D_cwall_end")
 
-[node name="PillarSWCap" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 3.86, 5.5)
-size = Vector3(2.38, 0.28, 2.38)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="CorrWallWMid" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 2, 0)
 
-[node name="PillarSEBase" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.14, 5.5)
-size = Vector3(2.38, 0.28, 2.38)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallWMid"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cwall_mid")
 
-[node name="PillarSECap" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3.86, 5.5)
-size = Vector3(2.38, 0.28, 2.38)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallWMid"]
+shape = SubResource("BoxShape3D_cwall_mid")
 
-[node name="WallTrimNorth" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -14.7)
-size = Vector3(29.6, 0.3, 0.12)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="CorrWallWS" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 2, 12.3)
 
-[node name="WallTrimSouth" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 14.7)
-size = Vector3(29.6, 0.3, 0.12)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallWS"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cwall_end")
 
-[node name="WallTrimEast" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.7, 0.15, 0)
-size = Vector3(0.12, 0.3, 29.6)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallWS"]
+shape = SubResource("BoxShape3D_cwall_end")
 
-[node name="WallTrimWest" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.7, 0.15, 0)
-size = Vector3(0.12, 0.3, 29.6)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="DoorHeaderWN" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 3.5, -8.2)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cwall_header")
 
-[node name="DoorFrameLeft" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.65, -14.72)
-size = Vector3(0.22, 3.3, 0.22)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="DoorHeaderWS" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 3.5, 8.2)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cwall_header")
 
-[node name="DoorFrameRight" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.65, -14.72)
-size = Vector3(0.22, 3.3, 0.22)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="CorrWallEN" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2, -12.3)
 
-[node name="DoorFrameTop" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, -14.72)
-size = Vector3(2.32, 0.22, 0.22)
-material = SubResource("StandardMaterial3D_dark_trim")
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallEN"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cwall_end")
 
-[node name="CeilingLamp1" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.96, -8)
-size = Vector3(2.2, 0.08, 0.26)
-material = SubResource("StandardMaterial3D_lamp_tube")
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallEN"]
+shape = SubResource("BoxShape3D_cwall_end")
 
-[node name="CeilingLamp2" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.96, -8)
-size = Vector3(2.2, 0.08, 0.26)
-material = SubResource("StandardMaterial3D_lamp_tube")
+[node name="CorrWallEMid" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2, 0)
 
-[node name="CeilingLamp3" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.96, 8)
-size = Vector3(2.2, 0.08, 0.26)
-material = SubResource("StandardMaterial3D_lamp_tube")
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallEMid"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cwall_mid")
 
-[node name="CeilingLamp4" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.96, 8)
-size = Vector3(2.2, 0.08, 0.26)
-material = SubResource("StandardMaterial3D_lamp_tube")
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallEMid"]
+shape = SubResource("BoxShape3D_cwall_mid")
 
-[node name="CeilingLampCenter" type="CSGBox3D" parent="Room/WardDetails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.96, 0)
-size = Vector3(3.0, 0.1, 0.34)
-material = SubResource("StandardMaterial3D_lamp_tube")
+[node name="CorrWallES" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2, 12.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallES"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cwall_end")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CorrWallES"]
+shape = SubResource("BoxShape3D_cwall_end")
+
+[node name="DoorHeaderEN" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 3.5, -8.2)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cwall_header")
+
+[node name="DoorHeaderES" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 3.5, 8.2)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cwall_header")
+
+[node name="CrossInW" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.95, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CrossInW"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cross_seg")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CrossInW"]
+shape = SubResource("BoxShape3D_cross_seg")
+
+[node name="CrossOutW" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CrossOutW"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cross_seg")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CrossOutW"]
+shape = SubResource("BoxShape3D_cross_seg")
+
+[node name="CrossHeaderW" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, 3.5, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cross_header")
+
+[node name="CrossInE" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.95, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CrossInE"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cross_seg")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CrossInE"]
+shape = SubResource("BoxShape3D_cross_seg")
+
+[node name="CrossOutE" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CrossOutE"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cross_seg")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Corridor/CrossOutE"]
+shape = SubResource("BoxShape3D_cross_seg")
+
+[node name="CrossHeaderE" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard2/Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 3.5, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cross_header")
+
+[node name="Lights" type="Node3D" parent="Room/WardLayouts/LayoutWard2"]
+
+[node name="FluorCorr1" parent="Room/WardLayouts/LayoutWard2/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, 0, 4, -11.5)
+
+[node name="FluorCorr2" parent="Room/WardLayouts/LayoutWard2/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, 0, 4, -3.5)
+
+[node name="FlickerLamp" parent="Room/WardLayouts/LayoutWard2/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, 0, 4, 3.5)
+
+[node name="FluorCorr4" parent="Room/WardLayouts/LayoutWard2/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, 0, 4, 11.5)
+
+[node name="FluorWardNW" parent="Room/WardLayouts/LayoutWard2/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(0, 0, 1.55, 0, 1.55, 0, -1.55, 0, 0, -9.1, 4, -7.5)
+
+[node name="FluorWardSW" parent="Room/WardLayouts/LayoutWard2/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(0, 0, 1.55, 0, 1.55, 0, -1.55, 0, 0, -9.1, 4, 7.5)
+
+[node name="FluorWardNE" parent="Room/WardLayouts/LayoutWard2/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(0, 0, 1.55, 0, 1.55, 0, -1.55, 0, 0, 9.1, 4, -7.5)
+
+[node name="FluorWardSE" parent="Room/WardLayouts/LayoutWard2/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(0, 0, 1.55, 0, 1.55, 0, -1.55, 0, 0, 9.1, 4, 7.5)
+
+[node name="ExitSign" parent="Room/WardLayouts/LayoutWard2/Lights" instance=ExtResource("21_sign_exit")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 3.32, -14.68)
+
+[node name="Props" type="Node3D" parent="Room/WardLayouts/LayoutWard2"]
+
+[node name="GurneyCorridorW" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("24_gurney")]
+transform = Transform3D(1.0973, 0, 0.0767, 0, 1.1, 0, -0.0767, 0, 1.0973, -3.38, 0, -2.5)
+
+[node name="GurneyCorridorWCol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Props"]
+transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, -3.38, 0.52, -2.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Props/GurneyCorridorWCol"]
+shape = SubResource("BoxShape3D_gurney")
+
+[node name="BloodGurney" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("20_blood")]
+transform = Transform3D(1.1591, 0, 0.3106, 0, 1.2, 0, -0.3106, 0, 1.1591, -2.55, 0.006, -2.2)
+
+[node name="WheelchairCorridorE" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("12_wheelchair")]
+transform = Transform3D(-0.6309, 0, -0.9011, 0, 1.1, 0, 0.9011, 0, -0.6309, 3.35, 0, 2.8)
+
+[node name="WheelchairCorridorECol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Props"]
+transform = Transform3D(-0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, -0.5736, 3.35, 0.52, 2.8)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Props/WheelchairCorridorECol"]
+shape = SubResource("BoxShape3D_wheelchair")
+
+[node name="BinCorridorNE" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("17_bin")]
+transform = Transform3D(0, 0, -1.12, 0, 1.12, 0, 1.12, 0, 0, 3.45, 0, -13.2)
+
+[node name="HandprintsCorrNW" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("25_handprints")]
+transform = Transform3D(0, 0, 1.1, 0, 1.1, 0, -1.1, 0, 0, -3.93, 1.55, -5.2)
+
+[node name="WardDoorNW" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("23_door_ward")]
+transform = Transform3D(1.0601, 0, 0.6624, 0, 1.25, 0, -0.6624, 0, 1.0601, -4.85, 0, -9.2)
+
+[node name="WardDoorSW" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("23_door_ward")]
+transform = Transform3D(1.0239, 0, -0.717, 0, 1.25, 0, 0.717, 0, 1.0239, -4.85, 0, 7.15)
+
+[node name="WardDoorNE" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("23_door_ward")]
+transform = Transform3D(1.0601, 0, -0.6624, 0, 1.25, 0, 0.6624, 0, 1.0601, 4.85, 0, -9.2)
+
+[node name="WardDoorSE" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("23_door_ward")]
+transform = Transform3D(1.0239, 0, 0.717, 0, 1.25, 0, -0.717, 0, 1.0239, 4.85, 0, 7.15)
+
+[node name="BedNW1" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("11_bed")]
+transform = Transform3D(0, 0, 1.15, 0, 1.15, 0, -1.15, 0, 0, -12.35, 0, -4.8)
+
+[node name="BedNW1Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Props"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.35, 0.55, -4.8)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Props/BedNW1Col"]
+shape = SubResource("BoxShape3D_bed")
+
+[node name="ScreenNW" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("13_screen")]
+transform = Transform3D(0, 0, 1.1, 0, 1.1, 0, -1.1, 0, 0, -12.55, 0, -11.5)
+
+[node name="ScreenNWCol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Props"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.55, 0.95, -11.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Props/ScreenNWCol"]
+shape = SubResource("BoxShape3D_screen")
+
+[node name="BedSW1" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("11_bed")]
+transform = Transform3D(0, 0, 1.15, 0, 1.15, 0, -1.15, 0, 0, -12.35, 0, 5)
+
+[node name="BedSW1Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Props"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.35, 0.55, 5)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Props/BedSW1Col"]
+shape = SubResource("BoxShape3D_bed")
+
+[node name="OxygenSW" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("15_oxygen")]
+transform = Transform3D(1.0423, 0, 0.486, 0, 1.15, 0, -0.486, 0, 1.0423, -13.15, 0, 3.6)
+
+[node name="BedNE1" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("11_bed")]
+transform = Transform3D(0, 0, -1.15, 0, 1.15, 0, 1.15, 0, 0, 12.35, 0, -4.8)
+
+[node name="BedNE1Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Props"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.35, 0.55, -4.8)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Props/BedNE1Col"]
+shape = SubResource("BoxShape3D_bed")
+
+[node name="IVStandNE" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("14_iv")]
+transform = Transform3D(1.0337, 0, -0.3762, 0, 1.1, 0, 0.3762, 0, 1.0337, 12.9, 0, -3.4)
+
+[node name="BedSE1" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("11_bed")]
+transform = Transform3D(0, 0, -1.15, 0, 1.15, 0, 1.15, 0, 0, 12.35, 0, 5)
+
+[node name="BedSE1Col" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Props"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.35, 0.55, 5)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Props/BedSE1Col"]
+shape = SubResource("BoxShape3D_bed")
+
+[node name="NightstandSE" parent="Room/WardLayouts/LayoutWard2/Props" instance=ExtResource("16_nightstand")]
+transform = Transform3D(0, 0, -1.15, 0, 1.15, 0, 1.15, 0, 0, 13.25, 0, 3.55)
+
+[node name="NightstandSECol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard2/Props"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.25, 0.42, 3.55)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard2/Props/NightstandSECol"]
+shape = SubResource("BoxShape3D_nightstand")
+
+[node name="LayoutWard3" type="Node3D" parent="Room/WardLayouts"]
+
+[node name="Walls" type="Node3D" parent="Room/WardLayouts/LayoutWard3"]
+
+[node name="OctWallN" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -13)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Walls/OctWallN"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w3_cardinal")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Walls/OctWallN"]
+shape = SubResource("BoxShape3D_w3_cardinal")
+
+[node name="OctWallS" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 13)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Walls/OctWallS"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w3_cardinal")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Walls/OctWallS"]
+shape = SubResource("BoxShape3D_w3_cardinal")
+
+[node name="OctWallE" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Walls/OctWallE"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w3_cardinal")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Walls/OctWallE"]
+shape = SubResource("BoxShape3D_w3_cardinal")
+
+[node name="OctWallW" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Walls/OctWallW"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w3_cardinal")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Walls/OctWallW"]
+shape = SubResource("BoxShape3D_w3_cardinal")
+
+[node name="ChamferNW" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Walls"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -9.5, 2, -9.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Walls/ChamferNW"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w3_chamfer")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Walls/ChamferNW"]
+shape = SubResource("BoxShape3D_w3_chamfer")
+
+[node name="ChamferNE" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Walls"]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 9.5, 2, -9.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Walls/ChamferNE"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w3_chamfer")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Walls/ChamferNE"]
+shape = SubResource("BoxShape3D_w3_chamfer")
+
+[node name="ChamferSW" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Walls"]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, -9.5, 2, 9.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Walls/ChamferSW"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w3_chamfer")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Walls/ChamferSW"]
+shape = SubResource("BoxShape3D_w3_chamfer")
+
+[node name="ChamferSE" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Walls"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 9.5, 2, 9.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Walls/ChamferSE"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w3_chamfer")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Walls/ChamferSE"]
+shape = SubResource("BoxShape3D_w3_chamfer")
+
+[node name="Covers" type="Node3D" parent="Room/WardLayouts/LayoutWard3"]
+
+[node name="OpCoverNW" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Covers"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -4.8, 1.18, -5.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Covers/OpCoverNW"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_op_cover")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Covers/OpCoverNW"]
+shape = SubResource("BoxShape3D_op_cover")
+
+[node name="OpCoverNE" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Covers"]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 4.8, 1.18, -5.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Covers/OpCoverNE"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_op_cover")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Covers/OpCoverNE"]
+shape = SubResource("BoxShape3D_op_cover")
+
+[node name="OpCoverSW" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Covers"]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, -5.2, 1.18, 4.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Covers/OpCoverSW"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_op_cover")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Covers/OpCoverSW"]
+shape = SubResource("BoxShape3D_op_cover")
+
+[node name="OpCoverSE" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Covers"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 5.2, 1.18, 4.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Covers/OpCoverSE"]
+cast_shadow = 0
+mesh = SubResource("BoxMesh_op_cover")
+
+[node name="Collision" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Covers/OpCoverSE"]
+shape = SubResource("BoxShape3D_op_cover")
+
+[node name="Lights" type="Node3D" parent="Room/WardLayouts/LayoutWard3"]
+
+[node name="OpLampRod" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.42, -1.5)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_op_rod")
+
+[node name="OpLampHood" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, -1.5)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_op_hood")
+
+[node name="FlickerLamp" type="MeshInstance3D" parent="Room/WardLayouts/LayoutWard3/Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.74, -1.5)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_op_glow")
+
+[node name="FluorOpW" parent="Room/WardLayouts/LayoutWard3/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(0, 0, 1.65, 0, 1.65, 0, -1.65, 0, 0, -8.5, 4, 0)
+
+[node name="FluorOpE" parent="Room/WardLayouts/LayoutWard3/Lights" instance=ExtResource("22_light_fluor")]
+transform = Transform3D(0, 0, 1.65, 0, 1.65, 0, -1.65, 0, 0, 8.5, 4, 0)
+
+[node name="ExitSign" parent="Room/WardLayouts/LayoutWard3/Lights" instance=ExtResource("21_sign_exit")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 3.32, -12.68)
+
+[node name="Props" type="Node3D" parent="Room/WardLayouts/LayoutWard3"]
+
+[node name="CenterOperatingGurney" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("24_gurney")]
+transform = Transform3D(1.22, 0, 0, 0, 1.22, 0, 0, 0, 1.22, 0, 0, -1.5)
+
+[node name="CenterOperatingGurneyCol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, -1.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Props/CenterOperatingGurneyCol"]
+shape = SubResource("BoxShape3D_gurney")
+
+[node name="CenterIVStand" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("14_iv")]
+transform = Transform3D(1.0423, 0, 0.486, 0, 1.15, 0, -0.486, 0, 1.0423, -1.15, 0, -2.35)
+
+[node name="CenterOxygen" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("15_oxygen")]
+transform = Transform3D(1.0392, 0, -0.6, 0, 1.2, 0, 0.6, 0, 1.0392, 1.15, 0, -2.4)
+
+[node name="CenterBin" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("17_bin")]
+transform = Transform3D(-0.3831, 0, -1.0525, 0, 1.12, 0, 1.0525, 0, -0.3831, 1.15, 0, -0.5)
+
+[node name="CenterBlood" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("20_blood")]
+transform = Transform3D(1.3444, 0, 0.5432, 0, 1.45, 0, -0.5432, 0, 1.3444, -0.65, 0.006, -1.3)
+
+[node name="CenterClipboard" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("19_clipboard")]
+transform = Transform3D(1.0937, 0, 0.3554, 0, 1.15, 0, -0.3554, 0, 1.0937, 0.05, 1.065, -0.85)
+
+[node name="GurneyPrepW" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("24_gurney")]
+transform = Transform3D(1.12, 0, 0, 0, 1.12, 0, 0, 0, 1.12, -11.9, 0, 2.2)
+
+[node name="GurneyPrepWCol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 0.52, 2.2)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Props/GurneyPrepWCol"]
+shape = SubResource("BoxShape3D_gurney")
+
+[node name="NightstandPrepW" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("16_nightstand")]
+transform = Transform3D(0, 0, 1.15, 0, 1.15, 0, -1.15, 0, 0, -12.15, 0, -2.6)
+
+[node name="NightstandPrepWCol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Props"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.15, 0.42, -2.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Props/NightstandPrepWCol"]
+shape = SubResource("BoxShape3D_nightstand")
+
+[node name="PillsPrepW" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("18_pills")]
+transform = Transform3D(1.1108, 0, 0.2976, 0, 1.15, 0, -0.2976, 0, 1.1108, -12.12, 0.87, -2.58)
+
+[node name="ScreenPrepW" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("13_screen")]
+transform = Transform3D(0.2287, 0, 1.076, 0, 1.1, 0, -1.076, 0, 0.2287, -11.95, 0, 4.4)
+
+[node name="ScreenPrepWCol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Props"]
+transform = Transform3D(0.2079, 0, 0.9781, 0, 1, 0, -0.9781, 0, 0.2079, -11.95, 0.95, 4.4)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Props/ScreenPrepWCol"]
+shape = SubResource("BoxShape3D_screen")
+
+[node name="GurneyPrepE" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("24_gurney")]
+transform = Transform3D(-1.12, 0, 0, 0, 1.12, 0, 0, 0, -1.12, 11.9, 0, 2.2)
+
+[node name="GurneyPrepECol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Props"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.9, 0.52, 2.2)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Props/GurneyPrepECol"]
+shape = SubResource("BoxShape3D_gurney")
+
+[node name="NightstandPrepE" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("16_nightstand")]
+transform = Transform3D(0, 0, -1.15, 0, 1.15, 0, 1.15, 0, 0, 12.15, 0, -2.6)
+
+[node name="NightstandPrepECol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Props"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.15, 0.42, -2.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Props/NightstandPrepECol"]
+shape = SubResource("BoxShape3D_nightstand")
+
+[node name="ScreenPrepE" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("13_screen")]
+transform = Transform3D(0.2287, 0, -1.076, 0, 1.1, 0, 1.076, 0, 0.2287, 11.95, 0, 4.4)
+
+[node name="ScreenPrepECol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Props"]
+transform = Transform3D(0.2079, 0, -0.9781, 0, 1, 0, 0.9781, 0, 0.2079, 11.95, 0.95, 4.4)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Props/ScreenPrepECol"]
+shape = SubResource("BoxShape3D_screen")
+
+[node name="WheelchairOpSW" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("12_wheelchair")]
+transform = Transform3D(-0.792, 0, 0.792, 0, 1.12, 0, -0.792, 0, -0.792, -3.9, 0, 4.8)
+
+[node name="WheelchairOpSWCol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Props"]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, -3.9, 0.52, 4.8)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Props/WheelchairOpSWCol"]
+shape = SubResource("BoxShape3D_wheelchair")
+
+[node name="WheelchairOpNE" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("12_wheelchair")]
+transform = Transform3D(0.792, 0, -0.792, 0, 1.12, 0, 0.792, 0, 0.792, 4.1, 0, -4.6)
+
+[node name="WheelchairOpNECol" type="StaticBody3D" parent="Room/WardLayouts/LayoutWard3/Props"]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 4.1, 0.52, -4.6)
+
+[node name="Shape" type="CollisionShape3D" parent="Room/WardLayouts/LayoutWard3/Props/WheelchairOpNECol"]
+shape = SubResource("BoxShape3D_wheelchair")
+
+[node name="HandprintsExitL" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("25_handprints")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -2.9, 1.65, -12.74)
+
+[node name="HandprintsExitR" parent="Room/WardLayouts/LayoutWard3/Props" instance=ExtResource("25_handprints")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 2.9, 1.58, -12.74)
 
 [node name="Lights" type="Node3D" parent="Room"]
 
-[node name="OmniLight1" type="OmniLight3D" parent="Room/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.65, -8)
-light_color = Color(0.88, 0.93, 1, 1)
-light_energy = 1.85
-omni_range = 15.0
-
-[node name="OmniLight2" type="OmniLight3D" parent="Room/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.65, -8)
-light_color = Color(0.88, 0.93, 1, 1)
-light_energy = 1.85
-omni_range = 15.0
-
-[node name="OmniLight3" type="OmniLight3D" parent="Room/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.65, 8)
-light_color = Color(0.88, 0.93, 1, 1)
-light_energy = 1.85
-omni_range = 15.0
-
-[node name="OmniLight4" type="OmniLight3D" parent="Room/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.65, 8)
-light_color = Color(0.88, 0.93, 1, 1)
-light_energy = 1.85
-omni_range = 15.0
-
 [node name="OmniLightCenter" type="OmniLight3D" parent="Room/Lights"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, 0)
-light_color = Color(0.95, 0.97, 1, 1)
-light_energy = 2.8
-omni_range = 18.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 0)
+light_color = Color(0.92, 0.96, 1, 1)
+light_energy = 2.85
+shadow_enabled = false
+omni_range = 25.0
+omni_attenuation = 1.1
 
 [node name="WhiteDoor" parent="." instance=ExtResource("4_white_door")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -14.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -12.72)
+stay_visible_when_closed = true
 
 [node name="ExitArea" type="Area3D" parent="WhiteDoor"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WhiteDoor/ExitArea"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.7)
 shape = SubResource("BoxShape3D_exit")
 
 [node name="DoorHint" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, -14.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.76, -12.52)
 modulate = Color(1, 1, 1, 1)
 text = "ВЫХОД
 ↓"
-font_size = 60
-outline_size = 8
+font_size = 64
+outline_size = 10
 
 [node name="Player4" parent="." instance=ExtResource("5_player_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 7.5)
 
 [node name="InitialEnemies" type="Node3D" parent="."]
 

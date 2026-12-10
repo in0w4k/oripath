@@ -90,7 +90,7 @@ func _physics_process(delta: float) -> void:
 				sprite.scale = sprite.scale.lerp(Vector3.ONE, delta * 10.0)
 				sprite.position.y = lerpf(sprite.position.y, base_sprite_y, delta * 10.0)
 			move_along_waypoints(stats.patrol_speed, delta)
-			if can_see_player():
+			if not tick_spawn_grace(delta) and can_see_player():
 				time_since_saw_player = 0.0
 				set_state(State.CHASE)
 

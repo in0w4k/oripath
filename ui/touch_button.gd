@@ -1,11 +1,13 @@
 extends Control
 
 signal button_pressed
+signal drag_moved(relative: Vector2)
 
 @export var action_name: String = "ui_accept"
 @export var button_text: String = "JUMP"
 @export var font_size: int = 38
 @export var is_square: bool = false
+@export var forward_drag_look: bool = false
 
 var is_pressed_down: bool = false
 var active_finger: int = -1
@@ -19,7 +21,11 @@ func _gui_input(event: InputEvent) -> void:
 		elif not event.pressed and event.index == active_finger:
 			_release()
 			accept_event()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+	elif event is InputEventScreenDrag and event.index == active_finger:
+		if forward_drag_look:
+			drag_moved.emit(event.relative)
+		accept_event()
+	elif not OS.has_feature("mobile") and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed and active_finger == -1:
 			_press()
 		elif not event.pressed and is_pressed_down:

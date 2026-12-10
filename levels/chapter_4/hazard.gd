@@ -86,11 +86,13 @@ func take_damage(amount: int, hit_pos: Vector3 = Vector3.INF) -> void:
 	if health <= 0:
 		if JuiceManager:
 			JuiceManager.spawn_hit_sparks(fx_pos, false)
+			JuiceManager.notify_enemy_hit(true)
 		die(true)
 	else:
 		flash_hit()
 		if JuiceManager:
 			JuiceManager.spawn_hit_sparks(fx_pos, false)
+			JuiceManager.notify_enemy_hit(false)
 			JuiceManager.shake_camera(0.06, 0.12)
 			JuiceManager.hit_stop(0.03)
 

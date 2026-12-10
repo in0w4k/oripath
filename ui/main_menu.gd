@@ -74,6 +74,7 @@ func _sync_settings_ui() -> void:
 	music_label.text = _format_vol_label("Музыка", GameManager.music_volume)
 	sfx_label.text = _format_vol_label("Эффекты", GameManager.sfx_volume)
 	fullscreen_check.set_pressed_no_signal(GameManager.is_fullscreen)
+	fullscreen_check.visible = not (GameManager and GameManager.is_mobile_platform())
 	music_check.set_pressed_no_signal(GameManager.is_music_on)
 
 func _make_button_style(bg_col: Color, border_col: Color) -> StyleBoxFlat:
@@ -200,30 +201,35 @@ func _on_confirm_delete_pressed() -> void:
 		GameManager.return_to_main_menu()
 
 func _build_level_select_ui() -> void:
-	chapters_content.offset_left = -210.0
-	chapters_content.offset_right = 210.0
-	chapters_content.offset_top = -195.0
-	chapters_content.offset_bottom = 195.0
-	chapters_content.add_theme_constant_override("separation", 10)
+	chapters_content.offset_left = -225.0
+	chapters_content.offset_right = 225.0
+	chapters_content.offset_top = -185.0
+	chapters_content.offset_bottom = 185.0
+	chapters_content.add_theme_constant_override("separation", 8)
 
 	for child in chapters_content.get_children():
-		if child is Control:
-			(child as Control).hide()
+		child.queue_free()
 
 	best_score_label = Label.new()
 	best_score_label.name = "BestScoreLabel"
 	best_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	best_score_label.add_theme_font_size_override("font_size", 22)
+	best_score_label.add_theme_font_size_override("font_size", 20)
 	best_score_label.add_theme_color_override("font_color", Color.BLACK)
 	chapters_content.add_child(best_score_label)
 
 	level_buttons.clear()
-	var levels: Array[LevelData] = GameManager.level_catalog
-	for lvl in levels:
+	var story_entries: Array[Dictionary] = [
+		{"key": "dream", "label": "I. СОН · ОСКОЛКИ ПАМЯТИ", "arena_id": 0},
+		{"key": "ward_1", "label": "II. ПАЛАТА №4 · ПРОБУЖДЕНИЕ", "arena_id": 1},
+		{"key": "street", "label": "III. УЛИЦА · ГАЛЛЮЦИНАЦИЯ", "arena_id": 0},
+		{"key": "ward_2", "label": "IV. КРЫЛО ИЗОЛЯЦИИ · СМЕЖНЫЕ ПАЛАТЫ", "arena_id": 2},
+		{"key": "ward_3", "label": "V. ОПЕРАЦИОННЫЙ БЛОК · КОШМАР", "arena_id": 3}
+	]
+	for entry in story_entries:
 		var btn := Button.new()
-		btn.name = "LevelSelectButton_%d" % lvl.level_id
-		btn.custom_minimum_size = Vector2(360, 48)
-		btn.add_theme_font_size_override("font_size", 22)
+		btn.name = "ChapterButton_%s" % String(entry["key"])
+		btn.custom_minimum_size = Vector2(420, 44)
+		btn.add_theme_font_size_override("font_size", 18)
 		btn.add_theme_color_override("font_color", Color.BLACK)
 		btn.add_theme_color_override("font_hover_color", Color.WHITE)
 		btn.add_theme_color_override("font_pressed_color", Color.WHITE)
@@ -232,37 +238,14 @@ func _build_level_select_ui() -> void:
 		btn.add_theme_stylebox_override("hover", _make_button_style(Color(0.12, 0.12, 0.12, 1.0), Color.BLACK))
 		btn.add_theme_stylebox_override("pressed", _make_button_style(Color(0.05, 0.05, 0.05, 1.0), Color.BLACK))
 		btn.add_theme_stylebox_override("disabled", _make_button_style(Color(0.8, 0.8, 0.8, 0.72), Color(0.45, 0.45, 0.45, 1.0)))
-		var lvl_id := lvl.level_id
-		btn.pressed.connect(func(): _on_level_selected(lvl_id))
+		btn.set_meta("chapter_key", String(entry["key"]))
+		btn.set_meta("base_label", String(entry["label"]))
+		btn.set_meta("arena_id", int(entry["arena_id"]))
+		var key_copy := String(entry["key"])
+		var arena_id_copy := int(entry["arena_id"])
+		btn.pressed.connect(func() -> void: _on_story_chapter_selected(key_copy, arena_id_copy))
 		chapters_content.add_child(btn)
 		level_buttons.append(btn)
-
-	var story_row := HBoxContainer.new()
-	story_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	story_row.add_theme_constant_override("separation", 10)
-	chapters_content.add_child(story_row)
-
-	var dream_btn := Button.new()
-	dream_btn.text = "СОН"
-	dream_btn.custom_minimum_size = Vector2(140, 36)
-	dream_btn.add_theme_font_size_override("font_size", 16)
-	dream_btn.add_theme_color_override("font_color", Color.BLACK)
-	dream_btn.add_theme_color_override("font_hover_color", Color.WHITE)
-	dream_btn.add_theme_stylebox_override("normal", _make_button_style(Color(0.95, 0.95, 0.95, 0.85), Color.BLACK))
-	dream_btn.add_theme_stylebox_override("hover", _make_button_style(Color(0.15, 0.15, 0.15, 1.0), Color.BLACK))
-	dream_btn.pressed.connect(func(): on_chapter_selected(load("res://levels/dream/world_25d.tscn")))
-	story_row.add_child(dream_btn)
-
-	var street_btn := Button.new()
-	street_btn.text = "УЛИЦА"
-	street_btn.custom_minimum_size = Vector2(140, 36)
-	street_btn.add_theme_font_size_override("font_size", 16)
-	street_btn.add_theme_color_override("font_color", Color.BLACK)
-	street_btn.add_theme_color_override("font_hover_color", Color.WHITE)
-	street_btn.add_theme_stylebox_override("normal", _make_button_style(Color(0.95, 0.95, 0.95, 0.85), Color.BLACK))
-	street_btn.add_theme_stylebox_override("hover", _make_button_style(Color(0.15, 0.15, 0.15, 1.0), Color.BLACK))
-	street_btn.pressed.connect(func(): on_chapter_selected(load("res://levels/street/world_3.tscn")))
-	story_row.add_child(street_btn)
 
 	_refresh_level_select()
 
@@ -273,27 +256,30 @@ func _refresh_level_select() -> void:
 	if best_score_label:
 		best_score_label.text = "РЕКОРД: %d · %s" % [sd.best_score, GameManager.player_name]
 
-	var levels: Array[LevelData] = GameManager.level_catalog
-	for i in range(mini(levels.size(), level_buttons.size())):
-		var lvl := levels[i]
-		var btn := level_buttons[i]
-		var unlocked := sd.is_level_unlocked(lvl.level_id)
-		var completed := sd.is_level_completed(lvl.level_id)
+	for btn in level_buttons:
+		var base_label: String = String(btn.get_meta("base_label", ""))
+		var arena_id: int = int(btn.get_meta("arena_id", 0))
+		if arena_id <= 0:
+			btn.disabled = false
+			btn.text = base_label
+			continue
+		var unlocked := sd.is_level_unlocked(arena_id)
+		var completed := sd.is_level_completed(arena_id)
 		btn.disabled = not unlocked
 		if not unlocked:
-			btn.text = "🔒 " + lvl.level_title
+			btn.text = "🔒 " + base_label
 		elif completed:
-			var lvl_best := sd.get_level_best_score(lvl.level_id)
-			btn.text = "✓ %s (%d)" % [lvl.level_title, lvl_best]
+			var lvl_best := sd.get_level_best_score(arena_id)
+			btn.text = "✓ %s (%d)" % [base_label, lvl_best]
 		else:
-			btn.text = lvl.level_title
+			btn.text = base_label
 
-func _on_level_selected(level_id: int) -> void:
-	if not GameManager.save_data.is_level_unlocked(level_id):
+func _on_story_chapter_selected(chapter_key: String, arena_id: int) -> void:
+	if arena_id > 0 and not GameManager.save_data.is_level_unlocked(arena_id):
 		return
 	_play_ui_click()
 	close_menu()
-	GameManager.load_arena_level(level_id)
+	GameManager.load_story_chapter(chapter_key, true)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("menu"):
@@ -306,7 +292,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if GameManager.game_started:
 				_play_ui_click()
 				close_menu()
-		else:
+		elif not GameManager.is_game_over:
 			_play_ui_click()
 			open_menu()
 		get_viewport().set_input_as_handled()
@@ -406,7 +392,7 @@ func on_sfx_drag_ended(value_changed: bool) -> void:
 func on_fullscreen_changed(checked: bool) -> void:
 	_play_ui_click()
 	GameManager.is_fullscreen = checked
-	if not OS.has_feature("mobile") and DisplayServer.get_name() != "headless":
+	if not (GameManager and GameManager.is_mobile_platform()) and DisplayServer.get_name() != "headless":
 		if checked:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
 		else:

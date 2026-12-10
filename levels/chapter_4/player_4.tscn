@@ -7,20 +7,20 @@
 [ext_resource type="Shader" path="res://assets/world/world_psx.gdshader" id="3_hggq8"]
 [ext_resource type="PackedScene" path="res://levels/chapter_4/bullet.tscn" id="3_oc6r6"]
 [ext_resource type="AudioStream" path="res://assets/chapter_4/shoot_1.wav" id="4_5vc56"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx_reload.wav" id="4_863n4"]
+[ext_resource type="AudioStream" path="res://assets/chapter_4/reload.wav" id="4_863n4"]
 [ext_resource type="Texture2D" path="res://assets/chapter_4/crosshair_1.png" id="4_gr8pw"]
 [ext_resource type="Texture2D" path="res://assets/chapter_4/weapon_aim_idle.png" id="4_vpnw8"]
 [ext_resource type="Texture2D" path="res://assets/chapter_4/crosshair_2.png" id="4_wlunf"]
-[ext_resource type="Script" path="res://levels/chapter_4/virtual_joystick.gd" id="5_7tqvw"]
+[ext_resource type="Script" path="res://ui/virtual_joystick.gd" id="5_joy"]
 [ext_resource type="AudioStream" path="res://assets/chapter_4/shoot_2.wav" id="5_ahjti"]
 [ext_resource type="Texture2D" path="res://assets/chapter_4/weapon_reload_1.png" id="5_hggq8"]
 [ext_resource type="AudioStream" path="res://assets/chapter_4/shoot_3.wav" id="6_bespu"]
 [ext_resource type="PackedScene" path="res://ui/main_menu.tscn" id="6_fepdy"]
-[ext_resource type="StyleBox" path="res://ui/new_style_box_flat.tres" id="6_qvcm0"]
+[ext_resource type="Script" path="res://ui/safe_area.gd" id="6_safe"]
 [ext_resource type="Texture2D" path="res://assets/chapter_4/weapon_reload_2.png" id="6_wlunf"]
 [ext_resource type="AudioStream" path="res://assets/chapter_4/shoot_4.wav" id="7_fepdy"]
 [ext_resource type="Texture2D" path="res://assets/chapter_4/weapon_shoot.png" id="7_gr8pw"]
-[ext_resource type="Script" path="res://levels/chapter_4/mobile_button.gd" id="7_vpu3e"]
+[ext_resource type="Script" path="res://ui/touch_button.gd" id="7_btn"]
 [ext_resource type="AudioStream" path="res://assets/chapter_4/shoot_5.wav" id="8_q0n1t"]
 [ext_resource type="Script" path="res://levels/chapter_4/hud.gd" id="11_v2lu2"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx_hurt_1.wav" id="20_bespu"]
@@ -28,31 +28,10 @@
 [ext_resource type="Resource" path="res://data/player/player_stats.tres" id="22_player_stats"]
 [ext_resource type="Resource" path="res://data/items/weapon_stats.tres" id="23_weapon_stats"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wnv4p"]
-bg_color = Color(0, 0, 0, 0.7764706)
-corner_radius_top_left = 100
-corner_radius_top_right = 100
-corner_radius_bottom_right = 100
-corner_radius_bottom_left = 100
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x8nyt"]
-bg_color = Color(0, 0, 0, 0.34901962)
-corner_radius_top_left = 100
-corner_radius_top_right = 100
-corner_radius_bottom_right = 100
-corner_radius_bottom_left = 100
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aysos"]
-bg_color = Color(0, 0, 0, 0.7764706)
-corner_radius_top_left = 100
-corner_radius_top_right = 100
-corner_radius_bottom_right = 100
-corner_radius_bottom_left = 100
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wlunf"]
 shader = ExtResource("3_hggq8")
 shader_parameter/enable_monochrome = false
-shader_parameter/saturation = 0.18
+shader_parameter/saturation = 0.08
 shader_parameter/shadow_tint = Color(0.02, 0.03, 0.04, 1)
 shader_parameter/mid_tint = Color(0.4, 0.45, 0.48, 1)
 shader_parameter/highlight_tint = Color(0.92, 0.94, 0.96, 1)
@@ -63,9 +42,9 @@ shader_parameter/gamma = 1.0
 shader_parameter/enable_pixelation = true
 shader_parameter/target_resolution = Vector2(1280, 720)
 shader_parameter/enable_dithering = true
-shader_parameter/color_depth = 32.0
-shader_parameter/dither_intensity = 0.12
-shader_parameter/dither_scale = 2.0
+shader_parameter/color_depth = 48.0
+shader_parameter/dither_intensity = 0.055
+shader_parameter/dither_scale = 1.0
 shader_parameter/dither_cutoff = 0.05
 shader_parameter/enable_scanlines = true
 shader_parameter/scanline_count = 720.0
@@ -77,8 +56,8 @@ shader_parameter/vignette_opacity = 0.42
 shader_parameter/invert_colors = false
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_x8nyt"]
-radius = 0.4
-height = 1.8
+radius = 0.36
+height = 1.32
 
 [sub_resource type="Animation" id="Animation_gxkvw"]
 length = 0.001
@@ -286,22 +265,6 @@ mouse_filter = 2
 texture = ExtResource("3_eyfjp")
 expand_mode = 1
 
-[node name="Ammo" type="Label" parent="CanvasLayer"]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -138.0
-offset_top = -97.0
-offset_right = -40.0
-offset_bottom = -30.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 48
-text = "8 / 16"
-
 [node name="Crosshair" type="TextureRect" parent="CanvasLayer"]
 anchors_preset = 8
 anchor_left = 0.5
@@ -317,80 +280,156 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("4_wlunf")
 
-[node name="HealthLabel" type="Label" parent="CanvasLayer"]
-offset_left = 30.0
-offset_top = 25.0
-offset_right = 200.0
-offset_bottom = 75.0
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 36
+[node name="SafeArea" type="MarginContainer" parent="CanvasLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_safe")
+
+[node name="Layout" type="Control" parent="CanvasLayer/SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HealthLabel" type="Label" parent="CanvasLayer/SafeArea/Layout"]
+layout_mode = 1
+offset_right = 260.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(0.95, 0.28, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 52
 text = "♥ ♥ ♥"
 
-[node name="TimerLabel" type="Label" parent="CanvasLayer"]
+[node name="TimerLabel" type="Label" parent="CanvasLayer/SafeArea/Layout"]
+layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -36.0
-offset_top = 16.0
-offset_right = 36.0
-offset_bottom = 66.0
+offset_left = -90.0
+offset_right = 90.0
+offset_bottom = 54.0
 grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 text = "1:00"
+horizontal_alignment = 1
 
-[node name="VirtualJoystick" type="Control" parent="CanvasLayer"]
-layout_mode = 3
+[node name="Ammo" type="Label" parent="CanvasLayer/SafeArea/Layout"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -76.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 48
+text = "8 / 16"
+horizontal_alignment = 2
+
+[node name="TouchControls" type="Control" parent="CanvasLayer/SafeArea/Layout"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PauseButton" type="Control" parent="CanvasLayer/SafeArea/Layout/TouchControls"]
+custom_minimum_size = Vector2(112, 112)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -112.0
+offset_bottom = 112.0
+grow_horizontal = 0
+script = ExtResource("7_btn")
+action_name = "menu"
+button_text = "II"
+font_size = 42
+is_square = true
+
+[node name="VirtualJoystick" type="Control" parent="CanvasLayer/SafeArea/Layout/TouchControls"]
+custom_minimum_size = Vector2(520, 440)
+layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 60.0
-offset_top = -260.0
-offset_right = 260.0
-offset_bottom = -60.0
+offset_top = -440.0
+offset_right = 520.0
 grow_vertical = 0
-script = ExtResource("5_7tqvw")
+script = ExtResource("5_joy")
+max_radius = 122.0
+knob_radius = 56.0
 
-[node name="JumpButton" type="Button" parent="CanvasLayer"]
+[node name="FireButton" type="Control" parent="CanvasLayer/SafeArea/Layout/TouchControls"]
+custom_minimum_size = Vector2(204, 204)
+layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -300.0
-offset_top = -250.0
-offset_right = -190.0
-offset_bottom = -140.0
+offset_left = -214.0
+offset_top = -214.0
+offset_right = -10.0
+offset_bottom = -10.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 2
-theme_override_styles/normal = ExtResource("6_qvcm0")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_wnv4p")
-theme_override_styles/hover = ExtResource("6_qvcm0")
-text = "JUMP"
-script = ExtResource("7_vpu3e")
-
-[node name="FireButton" type="Button" parent="CanvasLayer"]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -170.0
-offset_top = -380.0
-offset_right = -60.0
-offset_bottom = -270.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_x8nyt")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_aysos")
-theme_override_styles/hover = ExtResource("6_qvcm0")
-text = "FIRE"
-script = ExtResource("7_vpu3e")
+script = ExtResource("7_btn")
 action_name = "fire"
+button_text = "FIRE"
+font_size = 38
+forward_drag_look = true
+
+[node name="JumpButton" type="Control" parent="CanvasLayer/SafeArea/Layout/TouchControls"]
+custom_minimum_size = Vector2(152, 152)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -384.0
+offset_top = -164.0
+offset_right = -232.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("7_btn")
+action_name = "ui_accept"
+button_text = "JUMP"
+font_size = 34
+
+[node name="ReloadButton" type="Control" parent="CanvasLayer/SafeArea/Layout/TouchControls"]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -172.0
+offset_top = -356.0
+offset_right = -48.0
+offset_bottom = -232.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("7_btn")
+action_name = "reload"
+button_text = "RLD"
+font_size = 30
 
 [node name="Menu" parent="CanvasLayer" instance=ExtResource("6_fepdy")]
 visible = false
@@ -408,7 +447,7 @@ mouse_filter = 2
 shape = SubResource("CapsuleShape3D_x8nyt")
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.9999985, -0.0017453284, 0, 0.0017453284, 0.9999985, 0, 0.65, 0)
+transform = Transform3D(1, 0, 0, 0, 0.9999985, -0.0017453284, 0, 0.0017453284, 0.9999985, 0, 0.42, 0)
 
 [node name="MuzzleHip" type="Marker3D" parent="Camera3D"]
 transform = Transform3D(1, 0, 0, 0, 0.9999999, 0, 0, 0, 0.9999999, 0.15, -0.1, -0.6)

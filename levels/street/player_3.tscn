@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" uid="uid://rankwq5d6vps" path="res://assets/shadow.png" id="10_tu1fd"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gsxbt"]
+radius = 0.36
+height = 1.38
 
 [node name="player_3" type="CharacterBody3D" unique_id=1551284203 groups=["player"]]
 script = ExtResource("1_bshx2")
@@ -15,10 +17,10 @@ script = ExtResource("1_bshx2")
 shape = SubResource("CapsuleShape3D_gsxbt")
 
 [node name="ModelRoot" type="Node3D" parent="." unique_id=1258362972]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -1, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -0.69, 0)
 
 [node name="base model" parent="ModelRoot" unique_id=1802019956 instance=ExtResource("2_boyfbx")]
-transform = Transform3D(170, 0, 0, 0, 170, 0, 0, 0, 170, 0, 0, 0)
+transform = Transform3D(142, 0, 0, 0, 142, 0, 0, 0, 142, 0, 0, 0)
 
 [node name="Skeleton3D" parent="ModelRoot/base model" index="0" unique_id=1843976654]
 

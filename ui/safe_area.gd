@@ -18,7 +18,8 @@ func update_safe_area() -> void:
 
 	var profile: int = GameManager.get("device_profile") if GameManager else 0
 
-	if OS.has_feature("mobile"):
+	var is_mob := GameManager.is_mobile_platform() if GameManager else OS.has_feature("mobile")
+	if is_mob:
 		var screen_size := Vector2(DisplayServer.screen_get_size())
 		var safe_rect := Rect2(DisplayServer.get_display_safe_area())
 		if screen_size.x > 0 and screen_size.y > 0:

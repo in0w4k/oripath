@@ -8,9 +8,10 @@ const FPS_COUNTER_SCRIPT: Script = preload("res://ui/fps_counter.gd")
 @onready var health_label: Label = $SafeArea/Layout/HealthLabel
 @onready var score_label: Label = $SafeArea/Layout/ScorePanel/ScoreLabel
 @onready var notification_label: Label = $SafeArea/Layout/NotificationLabel
-@onready var dream_tools: Control = $SafeArea/Layout/DreamTools
-@onready var run_button: Control = $SafeArea/Layout/RunButton
-@onready var pause_button: Control = $SafeArea/Layout/PauseButton
+@onready var touch_controls: Control = $SafeArea/Layout/TouchControls
+@onready var dream_tools: Control = $SafeArea/Layout/TouchControls/DreamTools
+@onready var run_button: Control = $SafeArea/Layout/TouchControls/RunButton
+@onready var pause_button: Control = $SafeArea/Layout/TouchControls/PauseButton
 
 var _notice_token: int = 0
 var force_hidden: bool = false
@@ -21,15 +22,23 @@ func _ready() -> void:
 	if dream_tools:
 		dream_tools.visible = show_dream_tools
 	if run_button:
-		run_button.visible = not show_dream_tools
+		# Street uses intuitive one-thumb auto-sprint on full joystick push (no awkward two-finger grip!)
+		run_button.visible = false
 	if notification_label:
 		notification_label.text = ""
 
 	_build_debug_overlay()
+	_sync_touch_visibility()
 
 	GameManager.health_changed.connect(update_health)
 	GameManager.show_notification.connect(show_notification_text)
+	if GameManager.has_signal("device_profile_changed"):
+		GameManager.device_profile_changed.connect(func(_idx: int) -> void: _sync_touch_visibility())
 	update_health(GameManager.current_health, GameManager.max_health)
+
+func _sync_touch_visibility() -> void:
+	if touch_controls:
+		touch_controls.visible = GameManager.should_show_touch_controls() if GameManager else OS.has_feature("mobile")
 
 func _build_debug_overlay() -> void:
 	if not layout:
@@ -38,23 +47,23 @@ func _build_debug_overlay() -> void:
 	fps_label.name = "FpsLabel"
 	fps_label.set_script(FPS_COUNTER_SCRIPT)
 	fps_label.offset_left = 4.0
-	fps_label.offset_top = 86.0
-	fps_label.offset_right = 156.0
-	fps_label.offset_bottom = 128.0
-	fps_label.add_theme_font_size_override("font_size", 28)
+	fps_label.offset_top = 74.0
+	fps_label.offset_right = 148.0
+	fps_label.offset_bottom = 112.0
+	fps_label.add_theme_font_size_override("font_size", 24)
 	fps_label.add_theme_color_override("font_color", Color(0.75, 1.0, 0.78, 1.0))
-	fps_label.add_theme_constant_override("outline_size", 8)
+	fps_label.add_theme_constant_override("outline_size", 6)
 	fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	layout.add_child(fps_label)
 
 	fx_toggle_button = Button.new()
 	fx_toggle_button.name = "FxToggleButton"
 	fx_toggle_button.focus_mode = Control.FOCUS_NONE
-	fx_toggle_button.offset_left = 164.0
-	fx_toggle_button.offset_top = 84.0
-	fx_toggle_button.offset_right = 296.0
-	fx_toggle_button.offset_bottom = 128.0
-	fx_toggle_button.add_theme_font_size_override("font_size", 20)
+	fx_toggle_button.offset_left = 152.0
+	fx_toggle_button.offset_top = 70.0
+	fx_toggle_button.offset_right = 282.0
+	fx_toggle_button.offset_bottom = 114.0
+	fx_toggle_button.add_theme_font_size_override("font_size", 18)
 	fx_toggle_button.pressed.connect(_on_fx_toggle_pressed)
 	layout.add_child(fx_toggle_button)
 	_refresh_fx_button(JuiceManager.fx_enabled if JuiceManager else true)

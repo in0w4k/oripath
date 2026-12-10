@@ -17,10 +17,35 @@ func _ready() -> void:
 		is_final_portal = false
 		target_scene = preload("res://levels/street/world_3.tscn")
 
+const HALO_SHADER: Shader = preload("res://assets/shaders/exit_portal_halo.gdshader")
+
 func activate_portal() -> void:
 	is_active = true
 	visible = true
 	monitoring = true
+	if not get_node_or_null("ExitBeaconLight"):
+		var light := OmniLight3D.new()
+		light.name = "ExitBeaconLight"
+		light.light_color = Color(1.0, 0.99, 0.96, 1.0)
+		light.light_energy = 9.0
+		light.omni_range = 18.0
+		light.omni_attenuation = 0.85
+		light.shadow_enabled = false
+		light.position = Vector3(0.0, 0.6, 1.2)
+		add_child(light)
+	if not get_node_or_null("PortalHalo"):
+		var halo := MeshInstance3D.new()
+		halo.name = "PortalHalo"
+		var quad := QuadMesh.new()
+		quad.size = Vector2(5.2, 5.6)
+		var mat := ShaderMaterial.new()
+		mat.shader = HALO_SHADER
+		mat.set_shader_parameter("intensity", 1.55)
+		quad.material = mat
+		halo.mesh = quad
+		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		halo.position = Vector3(0.0, 0.2, 0.35)
+		add_child(halo)
 
 func _hide_hud() -> void:
 	var current_scene = get_tree().current_scene
@@ -54,13 +79,8 @@ func trigger_scene_transition():
 	elif AudioManager:
 		AudioManager.play_glitch()
 
-	var post_process = get_tree().root.find_child("ColorRect", true, false)
-	if post_process and post_process.material:
-		var mat = post_process.material as ShaderMaterial
-		mat.set_shader_parameter("enable_monochrome", true)
-		mat.set_shader_parameter("saturation", 0.0) 
-		mat.set_shader_parameter("target_resolution", Vector2(80, 45))
-		mat.set_shader_parameter("dither_intensity", 0.6)
+	if JuiceManager:
+		JuiceManager.set_transition_glitch(true)
 
 	await get_tree().create_timer(0.6, true, false, true).timeout
 	
@@ -68,13 +88,15 @@ func trigger_scene_transition():
 		glitch_sound.stop()
 
 	reset_shader()
-		
+
+	# Variant 2 story flow: Dream (Chapter I) -> Ward 1 (Chapter II) with lore cutscene
+	if get_tree().current_scene and get_tree().current_scene.name == "world_25d":
+		GameManager.load_story_chapter("ward_1", true)
+		return
+
 	var next = target_scene
 	if not next:
-		if get_tree().current_scene and get_tree().current_scene.name == "world_25d":
-			next = load("res://levels/street/world_3.tscn")
-		else:
-			next = load("res://levels/dream/world_25d.tscn")
+		next = load("res://levels/dream/world_25d.tscn")
 	GameManager.load_chapter(next)
 
 func trigger_crt_shutdown() -> void:
@@ -145,11 +167,5 @@ func trigger_crt_shutdown() -> void:
 	GameManager.return_to_main_menu()
 
 func reset_shader() -> void:
-	var post_process = get_tree().root.find_child("ColorRect", true, false)
-	if post_process and post_process.material:
-		var mat = post_process.material as ShaderMaterial
-		mat.set_shader_parameter("enable_monochrome", false)
-		mat.set_shader_parameter("saturation", 0.18)
-		mat.set_shader_parameter("invert_colors", false)
-		mat.set_shader_parameter("target_resolution", Vector2(854, 480))
-		mat.set_shader_parameter("dither_intensity", 0.12)
+	if JuiceManager:
+		JuiceManager.set_transition_glitch(false)

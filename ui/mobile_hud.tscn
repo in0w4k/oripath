@@ -47,12 +47,12 @@ mouse_filter = 2
 
 [node name="HealthLabel" type="Label" parent="SafeArea/Layout" unique_id=1901001004]
 layout_mode = 1
-offset_right = 280.0
-offset_bottom = 84.0
+offset_right = 260.0
+offset_bottom = 72.0
 theme_override_colors/font_color = Color(0.95, 0.28, 0.25, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 56
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 52
 text = "♥ ♥ ♥"
 
 [node name="ScorePanel" type="PanelContainer" parent="SafeArea/Layout" unique_id=1901001005]
@@ -93,63 +93,72 @@ theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
 
-[node name="PauseButton" type="Control" parent="SafeArea/Layout" unique_id=1901001008]
-custom_minimum_size = Vector2(128, 128)
+[node name="TouchControls" type="Control" parent="SafeArea/Layout" unique_id=1901001020]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PauseButton" type="Control" parent="SafeArea/Layout/TouchControls" unique_id=1901001008]
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -128.0
-offset_bottom = 128.0
+offset_left = -112.0
+offset_bottom = 112.0
 grow_horizontal = 0
 script = ExtResource("3_btn")
 action_name = "menu"
 button_text = "II"
-font_size = 46
+font_size = 42
 is_square = true
 
-[node name="Joystick" type="Control" parent="SafeArea/Layout" unique_id=1901001009]
-custom_minimum_size = Vector2(280, 280)
+[node name="Joystick" type="Control" parent="SafeArea/Layout/TouchControls" unique_id=1901001009]
+custom_minimum_size = Vector2(520, 440)
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = -290.0
-offset_right = 290.0
-offset_bottom = -10.0
+offset_top = -440.0
+offset_right = 520.0
 grow_vertical = 0
 script = ExtResource("4_joy")
+max_radius = 122.0
+knob_radius = 56.0
 
-[node name="RunButton" type="Control" parent="SafeArea/Layout" unique_id=1901001015]
-custom_minimum_size = Vector2(160, 160)
+[node name="RunButton" type="Control" parent="SafeArea/Layout/TouchControls" unique_id=1901001015]
+custom_minimum_size = Vector2(152, 152)
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -400.0
-offset_top = -180.0
-offset_right = -240.0
-offset_bottom = -20.0
+offset_left = -384.0
+offset_top = -164.0
+offset_right = -232.0
+offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
 script = ExtResource("3_btn")
 action_name = "run"
 button_text = "RUN"
-font_size = 36
+font_size = 34
 
-[node name="JumpButton" type="Control" parent="SafeArea/Layout" unique_id=1901001010]
-custom_minimum_size = Vector2(210, 210)
+[node name="JumpButton" type="Control" parent="SafeArea/Layout/TouchControls" unique_id=1901001010]
+custom_minimum_size = Vector2(204, 204)
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -220.0
-offset_top = -220.0
+offset_left = -214.0
+offset_top = -214.0
 offset_right = -10.0
 offset_bottom = -10.0
 grow_horizontal = 0
@@ -157,9 +166,9 @@ grow_vertical = 0
 script = ExtResource("3_btn")
 action_name = "ui_accept"
 button_text = "JUMP"
-font_size = 42
+font_size = 38
 
-[node name="DreamTools" type="HBoxContainer" parent="SafeArea/Layout" unique_id=1901001011]
+[node name="DreamTools" type="HBoxContainer" parent="SafeArea/Layout/TouchControls" unique_id=1901001011]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -167,31 +176,31 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -636.0
-offset_top = -150.0
-offset_right = -240.0
-offset_bottom = -26.0
+offset_top = -152.0
+offset_right = -232.0
+offset_bottom = -24.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
-[node name="RotateLeftBtn" type="Control" parent="SafeArea/Layout/DreamTools" unique_id=1901001012]
-custom_minimum_size = Vector2(124, 124)
+[node name="RotateLeftBtn" type="Control" parent="SafeArea/Layout/TouchControls/DreamTools" unique_id=1901001012]
+custom_minimum_size = Vector2(126, 126)
 layout_mode = 2
 script = ExtResource("3_btn")
 action_name = "camera_rotate_left"
 button_text = "⟲"
 font_size = 44
 
-[node name="RotateRightBtn" type="Control" parent="SafeArea/Layout/DreamTools" unique_id=1901001013]
-custom_minimum_size = Vector2(124, 124)
+[node name="RotateRightBtn" type="Control" parent="SafeArea/Layout/TouchControls/DreamTools" unique_id=1901001013]
+custom_minimum_size = Vector2(126, 126)
 layout_mode = 2
 script = ExtResource("3_btn")
 action_name = "camera_rotate_right"
 button_text = "⟳"
 font_size = 44
 
-[node name="ResetBoxBtn" type="Control" parent="SafeArea/Layout/DreamTools" unique_id=1901001014]
-custom_minimum_size = Vector2(124, 124)
+[node name="ResetBoxBtn" type="Control" parent="SafeArea/Layout/TouchControls/DreamTools" unique_id=1901001014]
+custom_minimum_size = Vector2(126, 126)
 layout_mode = 2
 script = ExtResource("3_btn")
 action_name = "reset_box"

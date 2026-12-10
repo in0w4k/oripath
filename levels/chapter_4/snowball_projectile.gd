@@ -1,17 +1,22 @@
 extends Area3D
 
 @export_flags_3d_physics var obstacle_mask: int = 1
+@export var speed: float = 16.0
+@export var damage: int = 1
+@export var hit_radius: float = 0.85
+@export var max_lifetime: float = 4.0
 
-var speed: float = 16.0
-var damage: int = 1
-var hit_radius: float = 0.85
-var max_lifetime: float = 4.0
 var direction: Vector3 = Vector3.FORWARD
 var life_timer: float = 0.0
 var player: Node3D
+var _ray_query: PhysicsRayQueryParameters3D
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
+	_ray_query = PhysicsRayQueryParameters3D.new()
+	_ray_query.collision_mask = obstacle_mask
+	_ray_query.collide_with_bodies = true
+	_ray_query.collide_with_areas = false
 	body_entered.connect(_on_body_entered)
 
 func setup(dir: Vector3, proj_speed: float, proj_damage: int, proj_hit_radius: float = 0.85, proj_lifetime: float = 4.0) -> void:
@@ -45,11 +50,11 @@ func _physics_process(delta: float) -> void:
 	var next_pos := global_position + direction * speed * delta
 
 	var space_state := get_world_3d().direct_space_state
-	var query := PhysicsRayQueryParameters3D.create(global_position, next_pos, obstacle_mask)
-	query.collide_with_bodies = true
-	query.collide_with_areas = false
+	_ray_query.from = global_position
+	_ray_query.to = next_pos
+	_ray_query.collision_mask = obstacle_mask
 
-	var hit := space_state.intersect_ray(query)
+	var hit := space_state.intersect_ray(_ray_query)
 	if not hit.is_empty():
 		var collider: Object = hit.get("collider")
 		if collider and collider is Node3D:
