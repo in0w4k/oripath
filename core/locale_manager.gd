@@ -2,7 +2,10 @@ extends Node
 
 signal language_changed(locale_code: String)
 
-const CSV_PATH: String = "res://assets/translations/ui.csv"
+const CSV_PATHS: Array[String] = [
+	"res://assets/translations/ui_data.txt",
+	"res://assets/translations/ui.csv",
+]
 const SUPPORTED_LOCALES: Array[String] = ["kk", "ru", "en"]
 
 var current_locale: String = "ru"
@@ -16,13 +19,18 @@ func _load_csv_translations() -> void:
 	if _loaded:
 		return
 	_loaded = true
-	if not FileAccess.file_exists(CSV_PATH):
-		push_warning("LocaleManager: missing %s" % CSV_PATH)
+	var chosen_path := ""
+	for p in CSV_PATHS:
+		if FileAccess.file_exists(p):
+			chosen_path = p
+			break
+	if chosen_path == "":
+		push_warning("LocaleManager: missing translation file")
 		return
 
-	var file := FileAccess.open(CSV_PATH, FileAccess.READ)
+	var file := FileAccess.open(chosen_path, FileAccess.READ)
 	if not file:
-		push_warning("LocaleManager: could not open %s" % CSV_PATH)
+		push_warning("LocaleManager: could not open %s" % chosen_path)
 		return
 
 	var header := file.get_csv_line()

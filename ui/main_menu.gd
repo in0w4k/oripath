@@ -413,7 +413,7 @@ func _refresh_level_select() -> void:
 		var completed := sd.is_level_completed(arena_id)
 		btn.disabled = not unlocked
 		if not unlocked:
-			btn.text = "🔒 " + base_label
+			btn.text = "× " + base_label
 		elif completed:
 			var lvl_best := sd.get_level_best_score(arena_id)
 			btn.text = "✓ %s (%d)" % [base_label, lvl_best]

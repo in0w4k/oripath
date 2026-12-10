@@ -7,7 +7,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx_windup_orderly.wav" id="5_preboom_sfx"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx_enemy_boom.wav" id="6_boom_sfx"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx_enemy_stun.wav" id="7_stun_sfx"]
-[ext_resource type="Resource" uid="uid://dqovek40kwwt3" path="res://data/enemies/orderly_stats.tres" id="8_orderly_stats"]
+[ext_resource type="Resource" path="res://data/enemies/orderly_stats.tres" id="8_orderly_stats"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_orderly"]
 radius = 0.45

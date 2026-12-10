@@ -61,3 +61,28 @@ Main VFX scripts and shaders:
 Hospital ward props (`assets/models/hospital/*.glb`) used across the 3 Ward Arena layouts (`levels/chapter_4/world_4.tscn`):
 - **PSX Abandoned Hospital Pack by Nickben12** (`Bed_Hospital_01`, `Wheelchair_01`, `Folding_Screen_01`, `IV_Stand_01`, `Oxygen_Tank_01`, `Nightstand_01`, `Bin_Biohazard_01`, `Pill_Bottles_01`, `Clipboard_01`, `Blood_Pool_01`, `Sign_Exit_01`, `Light_Fluorescent_01`, `Door_Ward_01`) — royalty-free license.
 - **PSX Horror Vol. 2 Starter - Hospital Room by Mossbyte** (`Door_Hospital_01`, `Gurney_01`, `Decal_Handprints_01`) — licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Release Sprint (Weeks 14–15)
+
+### Performance & Object Pooling
+- `core/object_pool.gd` (`ObjectPool`): generic node pool with `prewarm()`, `acquire()`, `release()`, `release_all()`, and double-release protection.
+- Pooled entities: player bullets (`levels/chapter_4/weapon.gd` / `bullet.gd`), Snowman snowballs (`world_4.gd` / `snowball_projectile.gd`), one-shot `CPUParticles3D` bursts (`core/juice_manager.gd`), and `SpawnPortal` telegraphs (`levels/chapter_4/spawner.gd`).
+- Mobile GLES3 optimizations: `960×540` `CONTENT_SCALE_MODE_VIEWPORT` (`content_scale_factor = 0.5`), `TONE_MAPPER_LINEAR` (no 64-bit `RGBA16F` FBO), 540p monochrome + 4×4 Bayer dither shader (`assets/world/world_mobile_vignette.gdshader`), and Street window batching (331 `Sprite3D` → 1 `MultiMeshInstance3D`).
+
+### Localization (`kk / ru / en`)
+- `core/locale_manager.gd` + `assets/translations/ui.csv`: full UI, HUD, lore cutscenes, death/results screens, and notifications localized into Kazakh (`kk`), Russian (`ru`), and English (`en`).
+- Font: `assets/fonts/OriPathUI.ttf` (**DejaVu Sans**, open-source license, 757 KB) verified to include all 18 Kazakh letters (`Ә ә Ғ ғ Қ қ Ң ң Ө ө Ұ ұ Ү ү Һ һ І і`) and all HUD symbols (`♥`, `♡`, `★`, `✓`, `↑↓←→`).
+- Language preference persisted in `user://save.json` (`SaveData` v2) and switchable live in Settings (`ҚАЗ / РУС / ENG`).
+
+### Monetization (AdMob Test Mode) & Privacy
+- `core/ad_manager.gd` + `addons/AdmobPlugin` v7.0: strictly **Test Mode** (`is_real = false`, Google official `ca-app-pub-3940256099942544/...` App and Ad Unit IDs).
+- **UMP Consent**: requested on launch before ad initialization; `Privacy Options` button in Settings reopens consent preferences.
+- **Banner**: displayed only on Menus, Death, and Results screens (hidden during active gameplay).
+- **Interstitial**: shown only between Arena levels with a shared **180 s (3 min)** cooldown.
+- **Rewarded**: optional `+1 life (ad)` on Death Screen (shown only when preloaded); revive granted strictly inside `rewarded_ad_user_earned_reward`.
+- **Privacy Policy**: hosted at `https://in0w4k.github.io/oripath/privacy.html` (source in `docs/privacy.html`) and linked inside Settings.
+
+### Android Release Build & Store Assets
+- Signed Release `.aab` (`builds/oripath-release.aab`) and QA `.apk` (`builds/oripath-qa.apk`) built via Gradle (`arm64-v8a`, Min SDK 24, Target SDK 36, Version Code `2`, Version Name `1.0.0`).
+- External PKCS12 keystore stored outside the repository; `*.keystore`, `*.jks`, and `export_credentials.cfg` are excluded in `.gitignore`.
+- Store page materials: `assets/store/icon_512.png`, `assets/store/feature_graphic_1024x500.png`, `docs/OriPath_Store_Page_Draft.pdf`, and architecture `docs/script_map.png`.
