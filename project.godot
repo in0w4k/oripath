@@ -63,6 +63,10 @@ boxes=""
 
 theme/custom_font="res://assets/fonts/OriPathUI.ttf"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://assets/translations/ui.en.translation", "res://assets/translations/ui.ru.translation", "res://assets/translations/ui.kk.translation")
+
 [input]
 
 ui_accept={
