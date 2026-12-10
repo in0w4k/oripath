@@ -204,11 +204,19 @@ func _ready() -> void:
 		GameManager.device_profile_changed.connect(func(_idx: int) -> void: _sync_touch_layout())
 	if LocaleManager and LocaleManager.has_signal("language_changed"):
 		LocaleManager.language_changed.connect(_on_language_changed)
+	if AdManager and AdManager.has_signal("rewarded_availability_changed"):
+		AdManager.rewarded_availability_changed.connect(_on_rewarded_availability_changed)
 
 	_sync_touch_layout()
 	_refresh_localized_hud()
 
 var _last_score: int = 0
+var _death_revive_btn: Button = null
+var _death_can_revive: bool = false
+
+func _on_rewarded_availability_changed(available: bool) -> void:
+	if is_instance_valid(_death_revive_btn):
+		_death_revive_btn.visible = available and _death_can_revive
 
 func _on_language_changed(_lang: String) -> void:
 	_refresh_localized_hud()
@@ -468,10 +476,11 @@ func _create_end_card_root(bg_color: Color) -> VBoxContainer:
 	margin.add_child(box)
 	return box
 
-func show_death_screen(quote: String, kills: int, run_score: int, show_revive_offer: bool = false) -> void:
+func show_death_screen(quote: String, kills: int, run_score: int, show_revive_offer: bool = false, allow_late_revive: bool = false) -> void:
 	if AdManager and AdManager.has_method("show_banner"):
 		AdManager.show_banner()
 	var box := _create_end_card_root(Color(0.06, 0.0, 0.0, 0.86))
+	_death_can_revive = show_revive_offer or allow_late_revive
 
 	var title := Label.new()
 	title.text = quote
@@ -493,14 +502,16 @@ func show_death_screen(quote: String, kills: int, run_score: int, show_revive_of
 	btn_box.add_theme_constant_override("separation", 12)
 	box.add_child(btn_box)
 
-	if show_revive_offer:
+	if _death_can_revive:
 		var revive_btn := _make_card_button(tr("BTN_REVIVE_AD"), true)
+		revive_btn.visible = show_revive_offer
 		revive_btn.pressed.connect(func() -> void:
 			if AudioManager:
 				AudioManager.play_ui_click()
 			revive_requested.emit()
 		)
 		btn_box.add_child(revive_btn)
+		_death_revive_btn = revive_btn
 
 	var retry_btn := _make_card_button(tr("BTN_RETRY"), not show_revive_offer)
 	retry_btn.pressed.connect(func() -> void:
@@ -596,6 +607,8 @@ func show_results_screen(
 
 func hide_end_overlays() -> void:
 	_is_overlay_active = false
+	_death_revive_btn = null
+	_death_can_revive = false
 	if AdManager and AdManager.has_method("hide_banner"):
 		AdManager.hide_banner()
 	if is_instance_valid(end_overlay):

@@ -50,8 +50,7 @@ func _ready() -> void:
 		_mobile_post_mat = ShaderMaterial.new()
 		_mobile_post_mat.shader = MOBILE_VIGNETTE_SHADER
 		_mobile_post_mat.set_shader_parameter("enable_vignette", fx_enabled)
-		_mobile_post_mat.set_shader_parameter("enable_scanlines", false)
-		_mobile_post_mat.set_shader_parameter("enable_dithering", fx_enabled)
+		_mobile_post_mat.set_shader_parameter("enable_noise", fx_enabled)
 	_build_shared_particle_resources()
 	get_tree().node_added.connect(_on_node_added)
 	apply_post_process_to_scene.call_deferred(get_tree().current_scene)
@@ -153,8 +152,25 @@ func apply_post_process_to_scene(scene_root: Node) -> void:
 	for rect in scene_root.find_children("ColorRect", "ColorRect", true, false):
 		_apply_to_post_rect(rect as ColorRect)
 	if OS.has_feature("mobile"):
+		var street_spot_idx: int = 0
 		for light in scene_root.find_children("*", "Light3D", true, false):
-			(light as Light3D).shadow_enabled = false
+			var l := light as Light3D
+			l.shadow_enabled = false
+			# Disable redundant indoor DirectionalLight behind Ward ceiling to halve fragment shader light work
+			if scene_root.name == "World4" and l is DirectionalLight3D:
+				l.visible = false
+			elif scene_root.name == "world_3":
+				if l is SpotLight3D:
+					l.visible = (street_spot_idx % 2 == 0)
+					street_spot_idx += 1
+				elif l is DirectionalLight3D:
+					l.light_energy = maxf(l.light_energy, 0.52)
+		# On Street mobile, strip outline next_pass from 200+ static CSG buildings to halve draw calls
+		if scene_root.name == "world_3":
+			for csg in scene_root.find_children("*", "CSGBox3D", true, false):
+				var mat = (csg as CSGBox3D).material
+				if mat is BaseMaterial3D and mat.next_pass != null:
+					mat.next_pass = null
 	for amb in scene_root.find_children("AmbientAtmosphereFX", "CPUParticles3D", true, false):
 		var p := amb as CPUParticles3D
 		p.visible = fx_enabled
@@ -203,6 +219,8 @@ func _apply_to_world_environment(world_env: WorldEnvironment) -> void:
 		env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 		env.glow_enabled = false
 		env.adjustment_enabled = false
+		if world_env.get_parent() and world_env.get_parent().name == "World4":
+			env.ambient_light_energy = 0.72
 	else:
 		env.glow_enabled = fx_enabled
 		env.adjustment_enabled = fx_enabled
@@ -214,8 +232,7 @@ func _apply_to_post_rect(rect: ColorRect) -> void:
 		if rect.material is ShaderMaterial and _mobile_post_mat:
 			rect.material = _mobile_post_mat
 			_mobile_post_mat.set_shader_parameter("enable_vignette", fx_enabled)
-			_mobile_post_mat.set_shader_parameter("enable_scanlines", false)
-			_mobile_post_mat.set_shader_parameter("enable_dithering", fx_enabled)
+			_mobile_post_mat.set_shader_parameter("enable_noise", fx_enabled)
 			rect.visible = fx_enabled
 		return
 	if rect.material is ShaderMaterial:

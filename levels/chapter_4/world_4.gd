@@ -289,7 +289,7 @@ func _on_player_died() -> void:
 	var quote := GameManager.get_death_message() if GameManager else "ВЫ ПОГИБЛИ"
 	var offer_revive := (not has_revived_this_run) and AdManager != null and AdManager.can_show_rewarded()
 	if hud and hud.has_method("show_death_screen"):
-		hud.show_death_screen(quote, kills, run_score, offer_revive)
+		hud.show_death_screen(quote, kills, run_score, offer_revive, not has_revived_this_run)
 
 func _on_revive_requested() -> void:
 	if not is_player_down or is_ending or has_revived_this_run:

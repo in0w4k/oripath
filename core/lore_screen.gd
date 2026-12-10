@@ -67,14 +67,14 @@ func _build_ui() -> void:
 	if OS.has_feature("mobile"):
 		mat.shader = MOBILE_VIGNETTE_SHADER
 		mat.set_shader_parameter("enable_vignette", true)
-		mat.set_shader_parameter("enable_scanlines", true)
+		mat.set_shader_parameter("enable_noise", true)
 	else:
 		mat.shader = PSX_SHADER
 		mat.set_shader_parameter("enable_monochrome", true)
 		mat.set_shader_parameter("saturation", 0.0)
 		mat.set_shader_parameter("enable_pixelation", true)
 		mat.set_shader_parameter("target_resolution", Vector2(960, 540))
-		mat.set_shader_parameter("enable_dithering", true)
+		mat.set_shader_parameter("enable_dithering", false)
 		mat.set_shader_parameter("dither_intensity", 0.14)
 		mat.set_shader_parameter("enable_scanlines", true)
 		mat.set_shader_parameter("scanline_count", 540.0)
